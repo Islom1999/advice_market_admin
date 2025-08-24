@@ -58,10 +58,10 @@ export const appRoutes: Route[] = [
       layout: 'empty',
     },
     children: [
-      {
-        path: 'home',
-        loadChildren: () => import('app/modules/landing/home/home.routes'),
-      },
+      // {
+      //   path: 'home',
+      //   loadChildren: () => import('app/modules/landing/home/home.routes'),
+      // },
     ],
   },
 
@@ -102,6 +102,10 @@ export const appRoutes: Route[] = [
       {
         path: 'sp-district',
         loadChildren: () => import('app/modules/admin/sp-district/sp-district.routes'),
+      },
+      {
+        path: 'sp-links',
+        loadChildren: () => import('app/modules/admin/sp-links/sp-links.routes'),
       },
     ],
   },

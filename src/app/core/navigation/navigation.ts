@@ -66,4 +66,11 @@ export const defaultNavigation: FuseNavigationItem[] = [
     icon: 'heroicons_outline:adjustments-vertical',
     link: '/sp-district',
   },
+  {
+    id: 'sp-links',
+    title: 'Sp Links',
+    type: 'basic',
+    icon: 'heroicons_outline:adjustments-vertical',
+    link: '/sp-links',
+  },
 ]
