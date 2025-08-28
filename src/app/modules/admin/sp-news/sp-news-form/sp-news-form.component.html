@@ -1,0 +1,63 @@
+<h2 mat-dialog-title>{{ data?.Links ? 'Tahrirlash' : "Yangi qo'shish" }}</h2>
+
+<form class="flex flex-col gap-2 mt-4" [formGroup]="form" (ngSubmit)="submit()" mat-dialog-content>
+  <div class="item">
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Image (File Url)</mat-label>
+      <input matInput formControlName="image" />
+    </mat-form-field>
+  </div>
+
+  <div class="item">
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Title</mat-label>
+      <input matInput formControlName="title" />
+    </mat-form-field>
+  </div>
+
+  <div class="item">
+    <h3>Desc</h3>
+    <quill-editor formControlName="description" [style]="{ height: '200px' }"> </quill-editor>
+  </div>
+  <div class="item">
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>News category</mat-label>
+      <mat-select formControlName="sp_news_category_id" required>
+        @for (item of newsCategory(); track $index) {
+          <mat-option [value]="item.id">
+            {{ item?.name_uz }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="item">
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Admins</mat-label>
+      <mat-select formControlName="admin_id" required>
+        @for (item of admins(); track $index) {
+          <mat-option [value]="item.id">
+            {{ item?.name }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div mat-dialog-actions>
+    <div class="flex justify-between">
+      <div class="item">
+        <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
+          Saqlash
+        </button>
+        <button mat-button type="button" (click)="dialogRef.close()">Bekor qilish</button>
+      </div>
+      <div class="item">
+        @if (data?.Links) {
+          <button mat-button type="button" color="warn" (click)="delete()">O'chirish</button>
+        }
+      </div>
+    </div>
+  </div>
+</form>
