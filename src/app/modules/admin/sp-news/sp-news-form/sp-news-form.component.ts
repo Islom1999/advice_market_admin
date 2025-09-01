@@ -10,7 +10,8 @@ import { SpNewsCategoryService } from '../../sp-news-category/common/sp-news-cat
 import { toSignal } from '@angular/core/rxjs-interop'
 import { MatSelectModule } from '@angular/material/select'
 import { AdminUserService } from '../../admin-user/common/admin-user.service'
-import { QuillModule } from 'ngx-quill';
+import { QuillModule } from 'ngx-quill'
+import { UploadFileComponent } from 'app/shared/components/upload-file/upload-file.component'
 
 @Component({
   selector: 'app-sp-news-form',
@@ -21,6 +22,7 @@ import { QuillModule } from 'ngx-quill';
     MatButtonModule,
     MatSelectModule,
     QuillModule,
+    UploadFileComponent,
   ],
   templateUrl: './sp-news-form.component.html',
   styleUrl: './sp-news-form.component.css',
@@ -49,6 +51,10 @@ export class SpNewsFormComponent {
     sp_news_category_id: ['', Validators.required],
     admin_id: ['', Validators.required],
   })
+
+  fileSelected(event: File[]) {
+    console.log(event)
+  }
 
   submit() {
     if (this.form.valid) {

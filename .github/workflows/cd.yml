@@ -25,4 +25,4 @@ jobs:
             git pull
             npm install
             ng build
-            sudo rsync -av --delete /root//advice_market/advice_market_admin/dist/fuse/ /var/www/advice_market_admin/
+            sudo rsync -av --delete /root/advice_market/advice_market_admin/dist/fuse/ /var/www/advice_market_admin/
