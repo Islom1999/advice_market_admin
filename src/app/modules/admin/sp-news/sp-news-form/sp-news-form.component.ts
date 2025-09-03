@@ -12,6 +12,7 @@ import { MatSelectModule } from '@angular/material/select'
 import { AdminUserService } from '../../admin-user/common/admin-user.service'
 import { QuillModule } from 'ngx-quill'
 import { UploadFileComponent } from 'app/shared/components/upload-file/upload-file.component'
+import { UploadFileData } from 'app/shared/components/upload-file/common/upload-file.model'
 
 @Component({
   selector: 'app-sp-news-form',
@@ -38,6 +39,9 @@ export class SpNewsFormComponent {
   newsCategory = toSignal(this.$categoryService.getAll())
   admins = toSignal(this.$adminService.getAll())
 
+  uploadUrl = `${this.$service.baseApi.apiBaseUrl}/admin/sp-news/upload/image`
+  uploadFiles: UploadFileData[]
+
   constructor(@Inject(MAT_DIALOG_DATA) public data: { Links?: ISpNews }) {
     if (data?.Links) {
       this.form.patchValue(data.Links)
@@ -45,37 +49,48 @@ export class SpNewsFormComponent {
   }
 
   form = this.fb.group({
-    image: ['', Validators.required],
     title: ['', Validators.required],
     description: ['', Validators.required],
     sp_news_category_id: ['', Validators.required],
     admin_id: ['', Validators.required],
   })
 
-  fileSelected(event: File[]) {
-    console.log(event)
+  fileSelected(event: UploadFileData[]) {
+    if (event && event.length > 0) {
+      this.uploadFiles = event
+    }
   }
 
   submit() {
     if (this.form.valid) {
       if (this.data.Links) {
-        this.$service.update(this.data.Links.id, this.form.value).subscribe({
-          next: () => {
-            this.dialogRef.close(true)
-          },
-          error: (err) => {
-            console.log(err)
-          },
-        })
+        this.$service
+          .update(this.data.Links.id, {
+            ...this.form.value,
+            file_image_id: this.uploadFiles[0]?.uploadData?.id,
+          })
+          .subscribe({
+            next: () => {
+              this.dialogRef.close(true)
+            },
+            error: (err) => {
+              console.log(err)
+            },
+          })
       } else {
-        this.$service.create(this.form.value).subscribe({
-          next: () => {
-            this.dialogRef.close(true)
-          },
-          error: (err) => {
-            console.log(err)
-          },
-        })
+        this.$service
+          .create({
+            ...this.form.value,
+            file_image_id: this.uploadFiles[0]?.uploadData?.id,
+          })
+          .subscribe({
+            next: () => {
+              this.dialogRef.close(true)
+            },
+            error: (err) => {
+              console.log(err)
+            },
+          })
       }
     }
   }

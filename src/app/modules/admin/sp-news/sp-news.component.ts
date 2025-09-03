@@ -26,10 +26,10 @@ export class SpNewsComponent {
   private dialog = inject(MatDialog)
 
   columns: IColumn[] = [
-    {
-      field: 'image',
-      header: 'image',
-    },
+    // {
+    //   field: 'image',
+    //   header: 'image',
+    // },
     {
       field: 'title',
       header: 'title',

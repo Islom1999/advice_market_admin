@@ -4,13 +4,17 @@ import {
   Component,
   ElementRef,
   EventEmitter,
+  inject,
   Input,
+  OnChanges,
   Output,
   ViewChild,
 } from '@angular/core'
 import { MatIconModule } from '@angular/material/icon'
 import { Constants } from 'app/core/config/constant.config'
 import { FileType } from 'app/shared/enums/file_type'
+import { UploadFileService } from './common/upload-file.service'
+import { IUploadFile, UploadFileData } from './common/upload-file.model'
 
 @Component({
   selector: 'app-upload-file',
@@ -19,28 +23,41 @@ import { FileType } from 'app/shared/enums/file_type'
   styleUrl: './upload-file.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class UploadFileComponent {
+export class UploadFileComponent implements OnChanges {
   @Input() multiple: boolean = false
-  @Input() acceptTypes: FileType[] = [FileType.image, FileType.video, FileType.pdf, FileType.word]
+  @Input() acceptType: FileType = FileType.image
   @Input() maxSizeOverride?: number // parent orqali max size berish
-  @Output() fileSelected = new EventEmitter<File[]>()
+  @Input() uploadUrl?: string = '' // parent orqali upload URL berish
+  @Input() files?: { id: string }[] = [] // parent orqali upload URL berish
+  @Output() fileSelected = new EventEmitter<UploadFileData[]>()
 
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>
-  selectedFiles: File[] = []
+  // selectedFiles: File[] = []
+  selectedFiles: UploadFileData[] = []
 
   FILE_MAX_SIZE = Constants.FILE_MAX_SIZE
   FILE_ALLOWED_MIMES = Constants.FILE_ALLOWED_MIMES
+
+  public _fileService = inject(UploadFileService)
+
+  ngOnChanges() {
+    if (this.files) {
+      this.selectedFiles = this.files.map((file) => ({
+        file: null,
+        uploadData: { id: file.id } as IUploadFile,
+      }))
+    }
+  }
 
   focusFileInput() {
     this.fileInput.nativeElement.click()
   }
 
-  getFilePreview(file: File): string | null {
-    if (!file) return null
-    return URL.createObjectURL(file)
+  getFilePreview(file: UploadFileData): string | null {
+    return `${this._fileService.baseFileUrl}/${file.uploadData?.id}/stream`
   }
 
-  removeFile(file: File) {
+  removeFile(file: UploadFileData) {
     this.selectedFiles = this.selectedFiles.filter((f) => f !== file)
     this.fileSelected.emit(this.selectedFiles)
   }
@@ -68,18 +85,32 @@ export class UploadFileComponent {
       validFiles.push(file)
     }
 
-    this.selectedFiles = [...this.selectedFiles, ...validFiles]
-    this.fileSelected.emit(this.selectedFiles)
+    const uploadFile: UploadFileData[] = []
+    if (this.multiple) {
+      this._fileService.uploadFiles(this.uploadUrl, validFiles).subscribe((event) => {
+        event.forEach((file, index) => {
+          uploadFile.push({ file: validFiles[index], uploadData: file })
+        })
+
+        this.selectedFiles = [...this.selectedFiles, ...uploadFile]
+        this.fileSelected.emit(this.selectedFiles)
+      })
+    } else {
+      this._fileService.uploadFile(this.uploadUrl, validFiles[0]).subscribe((event) => {
+        uploadFile.push({ file: validFiles[0], uploadData: event })
+
+        this.selectedFiles = [...this.selectedFiles, ...uploadFile]
+        this.fileSelected.emit(this.selectedFiles)
+      })
+    }
   }
 
   private detectFileType(file: File): FileType | null {
-    for (const type of this.acceptTypes) {
-      if (this.FILE_ALLOWED_MIMES[type].includes(file?.type)) return type
-    }
+    if (this.FILE_ALLOWED_MIMES[this.acceptType].includes(file?.type)) return this.acceptType
     return null
   }
 
-  getFileType(file: File): FileType | null {
-    return this.detectFileType(file)
-  }
+  // getFileType(file: File): FileType | null {
+  //   return this.detectFileType(file)
+  // }
 }

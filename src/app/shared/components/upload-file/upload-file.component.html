@@ -20,38 +20,41 @@
   />
 
   <!-- File preview -->
-  @for (file of selectedFiles; track $index) {
+  @for (fileItem of selectedFiles; track $index) {
     <div class="flex items-center gap-4">
-      @switch (getFileType(file)) {
+      @switch (acceptType) {
         @case ('image') {
-          <img [src]="getFilePreview(file)" class="w-16 h-16 object-cover rounded" />
+          <img [src]="getFilePreview(fileItem)" class="w-16 h-16 object-cover rounded" />
+          <span class="text-sm text-gray-500"> {{ fileItem.uploadData?.file_orginal_name }}</span>
         }
         @case ('video') {
-          <video [src]="getFilePreview(file)" class="w-32 h-20" controls></video>
+          <video [src]="getFilePreview(fileItem)" class="w-32 h-20" controls></video>
+          <span class="text-sm text-gray-500"> {{ fileItem.uploadData?.file_orginal_name }}</span>
         }
         @case ('pdf') {
-          <a [href]="getFilePreview(file)" target="_blank" class="text-blue-600 underline">
-            {{ file.name }}
+          <a [href]="getFilePreview(fileItem)" target="_blank" class="text-blue-600 underline">
+            {{ fileItem.uploadData?.file_orginal_name }}
           </a>
         }
         @case ('word') {
-          <a [href]="getFilePreview(file)" download class="text-blue-600 underline">
-            {{ file.name }}
+          <a [href]="getFilePreview(fileItem)" download class="text-blue-600 underline">
+            {{ fileItem.uploadData?.file_orginal_name }}
           </a>
         }
         @default {
-          <span>{{ file.name }}</span>
+          <span>{{ fileItem.uploadData?.file_orginal_name }}</span>
         }
       }
 
-      <span class="text-sm text-gray-500">
+      <!-- <span class="text-sm text-gray-500">
+        {{ fileItem.uploadData?.file_orginal_name }}
         {{
-          file.size >= 1024 * 1024
-            ? (file.size / 1024 / 1024).toFixed(2) + ' MB'
-            : (file.size / 1024).toFixed(2) + ' KB'
+          fileItem.file?.size >= 1024 * 1024
+            ? (fileItem.file?.size / 1024 / 1024).toFixed(2) + ' MB'
+            : (fileItem.file?.size / 1024).toFixed(2) + ' KB'
         }}
-      </span>
-      <button class="ml-auto text-red-600" (click)="removeFile(file)">Delete</button>
+      </span> -->
+      <button class="ml-auto text-red-600" (click)="removeFile(fileItem)">Delete</button>
     </div>
   }
 
