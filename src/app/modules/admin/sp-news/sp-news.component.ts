@@ -7,6 +7,7 @@ import { SpNewsFormComponent } from './sp-news-form/sp-news-form.component'
 
 @Component({
   selector: 'app-sp-news',
+  standalone: true,
   imports: [MaterialGridComponent],
   templateUrl: './sp-news.component.html',
   styleUrl: './sp-news.component.css',
@@ -26,32 +27,28 @@ export class SpNewsComponent {
   private dialog = inject(MatDialog)
 
   columns: IColumn[] = [
-    // {
-    //   field: 'image',
-    //   header: 'image',
-    // },
     {
       field: 'title',
-      header: 'title',
+      header: 'Title',
     },
     {
       field: 'description',
-      header: 'description',
+      header: 'Description',
     },
     {
       field: 'sp_news_category_id',
-      header: 'sp_news_category_id',
+      header: 'Category ID',
     },
     {
       field: 'admin_id',
-      header: 'admin_id',
+      header: 'Admin ID',
     },
   ]
 
   onClickAdd(event: any) {
     this.dialog
       .open(SpNewsFormComponent, {
-        data: {},
+        data: {}, // Yangi yozuv uchun bo'sh data
       })
       .afterClosed()
       .subscribe((res) => {

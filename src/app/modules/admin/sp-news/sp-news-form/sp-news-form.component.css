@@ -1,3 +1,12 @@
 :host {
   display: block;
 }
+.mat-mdc-dialog-surface {
+  width: 700px !important;
+}
+
+mat-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

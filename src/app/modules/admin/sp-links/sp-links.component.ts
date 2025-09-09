@@ -7,6 +7,7 @@ import { SpLinksFormComponent } from './sp-links-form/sp-links-form.component'
 
 @Component({
   selector: 'app-sp-links',
+  standalone: true,
   imports: [MaterialGridComponent],
   templateUrl: './sp-links.component.html',
   styleUrl: './sp-links.component.css',
@@ -28,19 +29,23 @@ export class SpLinksComponent {
   columns: IColumn[] = [
     {
       field: 'name_uz',
-      header: 'name_uz',
+      header: 'Name (Uz)',
     },
     {
       field: 'name_kr',
-      header: 'name_kr',
+      header: 'Name (Kr)',
     },
     {
       field: 'name_ru',
-      header: 'name_ru',
+      header: 'Name (Ru)',
     },
     {
       field: 'link',
-      header: 'link',
+      header: 'Link',
+    },
+    {
+      field: 'file_image_id',
+      header: 'Image ID',
     },
   ]
 

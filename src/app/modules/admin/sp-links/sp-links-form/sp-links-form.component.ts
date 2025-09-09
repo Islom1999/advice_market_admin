@@ -6,10 +6,21 @@ import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatInputModule } from '@angular/material/input'
 import { ISpLinks } from '../common/sp-links.model'
 import { SpLinksService } from '../common/sp-links.service'
+import { CommonModule } from '@angular/common'
+import { UploadFileComponent } from 'app/shared/components/upload-file/upload-file.component'
+import { UploadFileData } from 'app/shared/components/upload-file/common/upload-file.model'
 
 @Component({
   selector: 'app-sp-links-form',
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    UploadFileComponent,
+  ],
   templateUrl: './sp-links-form.component.html',
   styleUrl: './sp-links-form.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,14 +30,23 @@ export class SpLinksFormComponent {
   dialogRef = inject(MatDialogRef<SpLinksFormComponent>)
   fb = inject(FormBuilder)
 
+  uploadUrl = `${this.$service.baseApi.apiBaseUrl}/admin/sp-links/upload/image`
+  uploadFiles: UploadFileData[] = []
+  previousFileId: string | null = null
+
   constructor(@Inject(MAT_DIALOG_DATA) public data: { Links?: ISpLinks }) {
     if (data?.Links) {
-      this.form.patchValue(data.Links)
+      this.form.patchValue({
+        name_uz: data.Links.name_uz || '',
+        name_kr: data.Links.name_kr || '',
+        name_ru: data.Links.name_ru || '',
+        link: data.Links.link || '',
+      })
+      this.previousFileId = data.Links.file_image_id || null
     }
   }
 
   form = this.fb.group({
-    image: ['', Validators.required],
     name_uz: ['', Validators.required],
     name_kr: ['', Validators.required],
     name_ru: ['', Validators.required],
@@ -41,40 +61,49 @@ export class SpLinksFormComponent {
     ],
   })
 
+  fileSelected(event: UploadFileData[]) {
+    if (event && event.length > 0) {
+      this.uploadFiles = event
+    }
+  }
+
   submit() {
-    if (this.form.valid) {
-      if (this.data.Links) {
-        this.$service.update(this.data.Links.id, this.form.value).subscribe({
-          next: () => {
-            this.dialogRef.close(true)
-          },
-          error: (err) => {
-            console.log(err)
-          },
-        })
-      } else {
-        this.$service.create(this.form.value).subscribe({
-          next: () => {
-            this.dialogRef.close(true)
-          },
-          error: (err) => {
-            console.log(err)
-          },
-        })
-      }
+    if (this.form.invalid) return
+
+    const fileImageId = this.uploadFiles?.[0]?.uploadData?.id || this.previousFileId
+    if (!fileImageId) {
+      console.warn('Rasm tanlanmagan yoki noto‘g‘ri format!')
+      return
+    }
+
+    const payload = {
+      ...this.form.value,
+      file_image_id: fileImageId,
+    }
+
+    if (this.data?.Links?.id) {
+      this.$service.update(this.data.Links.id, payload).subscribe({
+        next: () => this.dialogRef.close(true),
+        error: (err) => console.log('Update error:', err),
+      })
+    } else {
+      this.$service.create(payload).subscribe({
+        next: () => this.dialogRef.close(true),
+        error: (err) => console.log('Create error:', err),
+      })
     }
   }
 
   delete() {
-    if (this.data.Links) {
+    if (this.data?.Links?.id) {
       this.$service.delete(this.data.Links.id).subscribe({
-        next: () => {
-          this.dialogRef.close(true)
-        },
-        error: (err) => {
-          console.log(err)
-        },
+        next: () => this.dialogRef.close(true),
+        error: (err) => console.log(err),
       })
     }
+  }
+
+  getInitialFiles(): { id: string }[] {
+    return this.data?.Links?.file_image_id ? [{ id: this.data.Links.file_image_id }] : []
   }
 }

@@ -13,10 +13,16 @@ import { AdminUserService } from '../../admin-user/common/admin-user.service'
 import { QuillModule } from 'ngx-quill'
 import { UploadFileComponent } from 'app/shared/components/upload-file/upload-file.component'
 import { UploadFileData } from 'app/shared/components/upload-file/common/upload-file.model'
+import { MatChipsModule } from '@angular/material/chips'
+import { CommonModule } from '@angular/common'
+import { COMMA, ENTER } from '@angular/cdk/keycodes'
+import { MatChipInputEvent } from '@angular/material/chips'
 
 @Component({
   selector: 'app-sp-news-form',
+  standalone: true,
   imports: [
+    CommonModule,
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
@@ -24,6 +30,7 @@ import { UploadFileData } from 'app/shared/components/upload-file/common/upload-
     MatSelectModule,
     QuillModule,
     UploadFileComponent,
+    MatChipsModule,
   ],
   templateUrl: './sp-news-form.component.html',
   styleUrl: './sp-news-form.component.css',
@@ -38,13 +45,24 @@ export class SpNewsFormComponent {
 
   newsCategory = toSignal(this.$categoryService.getAll())
   admins = toSignal(this.$adminService.getAll())
+  tags: string[] = []
+  readonly separatorKeysCodes: number[] = [ENTER, COMMA]
+  readonly addOnBlur: boolean = true
 
   uploadUrl = `${this.$service.baseApi.apiBaseUrl}/admin/sp-news/upload/image`
-  uploadFiles: UploadFileData[]
+  uploadFiles: UploadFileData[] = []
+  previousFileId: string | null = null
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: { Links?: ISpNews }) {
+    this.tags = data?.Links?.tags || []
     if (data?.Links) {
-      this.form.patchValue(data.Links)
+      this.form.patchValue({
+        title: data.Links.title || '',
+        description: data.Links.description || '',
+        sp_news_category_id: data.Links.sp_news_category_id || '',
+        admin_id: data.Links.admin_id || '',
+      })
+      this.previousFileId = data.Links.file_image_id || null
     }
   }
 
@@ -55,56 +73,83 @@ export class SpNewsFormComponent {
     admin_id: ['', Validators.required],
   })
 
+  editorModules = {
+    toolbar: [
+      ['bold', 'italic'],
+      [{ header: [1, 2, false] }],
+      ['blockquote'],
+      [{ list: 'ordered' }, { list: 'bullet' }],
+      [{ indent: '-1' }, { indent: '+1' }],
+    ],
+  }
+
   fileSelected(event: UploadFileData[]) {
     if (event && event.length > 0) {
       this.uploadFiles = event
     }
   }
 
+  add(event: MatChipInputEvent): void {
+    const value = (event.value || '').trim()
+    if (value && !this.tags.includes(value)) {
+      this.tags = [...this.tags, value]
+    }
+    event.chipInput?.clear()
+  }
+
+  remove(tag: string): void {
+    this.tags = this.tags.filter((t) => t !== tag)
+  }
+
+  edit(tag: string, event: MatChipInputEvent): void {
+    const value = (event.value || '').trim()
+    if (!value) return
+
+    const index = this.tags.indexOf(tag)
+    if (index >= 0) {
+      this.tags[index] = value
+      this.tags = [...this.tags] // Trigger change detection
+    }
+  }
+
   submit() {
-    if (this.form.valid) {
-      if (this.data.Links) {
-        this.$service
-          .update(this.data.Links.id, {
-            ...this.form.value,
-            file_image_id: this.uploadFiles[0]?.uploadData?.id,
-          })
-          .subscribe({
-            next: () => {
-              this.dialogRef.close(true)
-            },
-            error: (err) => {
-              console.log(err)
-            },
-          })
-      } else {
-        this.$service
-          .create({
-            ...this.form.value,
-            file_image_id: this.uploadFiles[0]?.uploadData?.id,
-          })
-          .subscribe({
-            next: () => {
-              this.dialogRef.close(true)
-            },
-            error: (err) => {
-              console.log(err)
-            },
-          })
-      }
+    if (this.form.invalid) return
+
+    const fileImageId = this.uploadFiles?.[0]?.uploadData?.id || this.previousFileId
+    if (!fileImageId) {
+      console.warn('Rasm tanlanmagan yoki noto‘g‘ri format!')
+      return
+    }
+
+    const payload = {
+      ...this.form.value,
+      file_image_id: fileImageId,
+      tags: this.tags || [],
+    }
+
+    if (this.data?.Links?.id) {
+      this.$service.update(this.data.Links.id, payload).subscribe({
+        next: () => this.dialogRef.close(true),
+        error: (err) => console.log('Update error:', err),
+      })
+    } else {
+      this.$service.create(payload).subscribe({
+        next: () => this.dialogRef.close(true),
+        error: (err) => console.log('Create error:', err),
+      })
     }
   }
 
   delete() {
-    if (this.data.Links) {
+    if (this.data?.Links?.id) {
       this.$service.delete(this.data.Links.id).subscribe({
-        next: () => {
-          this.dialogRef.close(true)
-        },
-        error: (err) => {
-          console.log(err)
-        },
+        next: () => this.dialogRef.close(true),
+        error: (err) => console.log(err),
       })
     }
+  }
+
+  getInitialFiles(): { id: string }[] {
+    return this.data?.Links?.file_image_id ? [{ id: this.data.Links.file_image_id }] : []
   }
 }

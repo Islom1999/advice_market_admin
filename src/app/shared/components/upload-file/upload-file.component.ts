@@ -1,4 +1,4 @@
-import { CommonModule, NgIf } from '@angular/common'
+import { CommonModule } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -18,43 +18,45 @@ import { IUploadFile, UploadFileData } from './common/upload-file.model'
 
 @Component({
   selector: 'app-upload-file',
-  imports: [MatIconModule, NgIf],
+  standalone: true,
+  imports: [CommonModule, MatIconModule],
   templateUrl: './upload-file.component.html',
-  styleUrl: './upload-file.component.scss',
+  styleUrls: ['./upload-file.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UploadFileComponent implements OnChanges {
   @Input() multiple: boolean = false
   @Input() acceptType: FileType = FileType.image
-  @Input() maxSizeOverride?: number // parent orqali max size berish
-  @Input() uploadUrl?: string = '' // parent orqali upload URL berish
-  @Input() files?: { id: string }[] = [] // parent orqali upload URL berish
+  @Input() maxSizeOverride?: number
+  @Input() uploadUrl: string = ''
+  @Input() files: { id: string }[] = []
   @Output() fileSelected = new EventEmitter<UploadFileData[]>()
 
-  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>
-  // selectedFiles: File[] = []
+  @ViewChild('fileInput', { static: false }) fileInput?: ElementRef<HTMLInputElement>
   selectedFiles: UploadFileData[] = []
 
   FILE_MAX_SIZE = Constants.FILE_MAX_SIZE
   FILE_ALLOWED_MIMES = Constants.FILE_ALLOWED_MIMES
 
-  public _fileService = inject(UploadFileService)
+  private _fileService = inject(UploadFileService)
 
   ngOnChanges() {
-    if (this.files) {
-      this.selectedFiles = this.files.map((file) => ({
-        file: null,
-        uploadData: { id: file.id } as IUploadFile,
-      }))
-    }
+    this.selectedFiles = (this.files || []).map((file) => ({
+      file: null,
+      uploadData: { id: file.id } as IUploadFile,
+    }))
   }
 
   focusFileInput() {
-    this.fileInput.nativeElement.click()
+    if (this.fileInput?.nativeElement) {
+      this.fileInput.nativeElement.click()
+    }
   }
 
   getFilePreview(file: UploadFileData): string | null {
-    return `${this._fileService.baseFileUrl}/${file.uploadData?.id}/stream`
+    return file.uploadData?.id
+      ? `${this._fileService.baseFileUrl}/${file.uploadData.id}/stream`
+      : null
   }
 
   removeFile(file: UploadFileData) {
@@ -64,7 +66,9 @@ export class UploadFileComponent implements OnChanges {
 
   clearFiles() {
     this.selectedFiles = []
-    this.fileInput.nativeElement.value = ''
+    if (this.fileInput?.nativeElement) {
+      this.fileInput.nativeElement.value = ''
+    }
     this.fileSelected.emit([])
   }
 
@@ -96,12 +100,13 @@ export class UploadFileComponent implements OnChanges {
         this.fileSelected.emit(this.selectedFiles)
       })
     } else {
-      this._fileService.uploadFile(this.uploadUrl, validFiles[0]).subscribe((event) => {
-        uploadFile.push({ file: validFiles[0], uploadData: event })
-
-        this.selectedFiles = [...this.selectedFiles, ...uploadFile]
-        this.fileSelected.emit(this.selectedFiles)
-      })
+      if (validFiles[0]) {
+        this._fileService.uploadFile(this.uploadUrl, validFiles[0]).subscribe((event) => {
+          uploadFile.push({ file: validFiles[0], uploadData: event })
+          this.selectedFiles = [uploadFile[0]]
+          this.fileSelected.emit(this.selectedFiles)
+        })
+      }
     }
   }
 
@@ -109,8 +114,4 @@ export class UploadFileComponent implements OnChanges {
     if (this.FILE_ALLOWED_MIMES[this.acceptType].includes(file?.type)) return this.acceptType
     return null
   }
-
-  // getFileType(file: File): FileType | null {
-  //   return this.detectFileType(file)
-  // }
 }
