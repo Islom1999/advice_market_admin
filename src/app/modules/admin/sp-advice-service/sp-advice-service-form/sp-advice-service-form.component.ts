@@ -5,7 +5,10 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatInputModule } from '@angular/material/input'
 import { CommonModule } from '@angular/common'
-import { UploadFileData } from 'app/shared/components/upload-file/common/upload-file.model'
+import {
+  IUploadFile,
+  UploadFileData,
+} from 'app/shared/components/upload-file/common/upload-file.model'
 import { SpAdviceServiceService } from '../common/sp-advice-service.service'
 import { ISpAdviceService } from '../common/sp-advice-service.model'
 import { UploadFileComponent } from 'app/shared/components/upload-file/upload-file.component'
@@ -43,9 +46,16 @@ export class SpAdviceServiceFormComponent {
         description_uz: data?.Links?.description_uz || '',
         description_kr: data?.Links?.description_kr || '',
         description_ru: data?.Links?.description_ru || '',
-        file_image_id: data?.Links?.file_image_id || '',
       })
       this.previousFileId = data.Links.file_image_id || null
+    }
+  }
+
+  ngOnInit(): void {
+    if (this.data?.Links?.file_image_id) {
+      this.uploadFiles = [
+        { file: null, uploadData: { id: this.data.Links.file_image_id } as IUploadFile },
+      ]
     }
   }
 
@@ -56,20 +66,28 @@ export class SpAdviceServiceFormComponent {
     description_uz: [''],
     description_kr: [''],
     description_ru: [''],
-    file_image_id: [''],
   })
 
   fileSelected(event: UploadFileData[]) {
     if (event && event.length > 0) {
       this.uploadFiles = event
+    } else {
+      this.uploadFiles = []
     }
   }
 
   submit() {
     if (this.form.invalid) return
 
+    const fileImageId = this.uploadFiles?.[0]?.uploadData?.id || this.previousFileId
+    if (!fileImageId) {
+      console.warn('Rasm tanlanmagan yoki noto‘g‘ri format!')
+      return
+    }
+
     const payload = {
       ...this.form.value,
+      file_image_id: fileImageId,
     }
 
     if (this.data?.Links?.id) {
@@ -95,6 +113,6 @@ export class SpAdviceServiceFormComponent {
   }
 
   getInitialFiles(): { id: string }[] {
-    return this.data?.Links?.file_image_id ? [{ id: this.data.Links.file_image_id }] : []
+    return this.uploadFiles.map((file) => ({ id: file.uploadData.id }))
   }
 }

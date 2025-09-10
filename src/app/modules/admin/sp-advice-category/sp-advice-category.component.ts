@@ -3,7 +3,10 @@ import { MatDialog } from '@angular/material/dialog'
 import { GridServiceMaterial, IColumn, MaterialGridComponent } from 'app/shared'
 import { SpAdviceCategoryFormComponent } from './sp-advice-category-form/sp-advice-category.component'
 import { ISpAdviceCategory } from './common/sp-advice-category.model'
-import { SpAdviceCategoryGridService, SpAdviceCategoryService } from './common/sp-advice-category.service'
+import {
+  SpAdviceCategoryGridService,
+  SpAdviceCategoryService,
+} from './common/sp-advice-category.service'
 
 @Component({
   selector: 'app-sp-advice-category',
@@ -37,14 +40,6 @@ export class SpAdviceCategoryComponent {
     {
       field: 'name_ru',
       header: 'Name (Ru)',
-    },
-    {
-      field: 'link',
-      header: 'Link',
-    },
-    {
-      field: 'file_image_id',
-      header: 'Image ID',
     },
   ]
 

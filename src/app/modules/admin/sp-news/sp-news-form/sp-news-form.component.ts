@@ -12,7 +12,10 @@ import { MatSelectModule } from '@angular/material/select'
 import { AdminUserService } from '../../admin-user/common/admin-user.service'
 import { QuillModule } from 'ngx-quill'
 import { UploadFileComponent } from 'app/shared/components/upload-file/upload-file.component'
-import { UploadFileData } from 'app/shared/components/upload-file/common/upload-file.model'
+import {
+  IUploadFile,
+  UploadFileData,
+} from 'app/shared/components/upload-file/common/upload-file.model'
 import { MatChipsModule } from '@angular/material/chips'
 import { CommonModule } from '@angular/common'
 import { COMMA, ENTER } from '@angular/cdk/keycodes'
@@ -83,9 +86,11 @@ export class SpNewsFormComponent {
     ],
   }
 
-  fileSelected(event: UploadFileData[]) {
-    if (event && event.length > 0) {
-      this.uploadFiles = event
+  ngOnInit(): void {
+    if (this.data?.Links?.file_image_id) {
+      this.uploadFiles = [
+        { file: null, uploadData: { id: this.data.Links.file_image_id } as IUploadFile },
+      ]
     }
   }
 
@@ -108,7 +113,15 @@ export class SpNewsFormComponent {
     const index = this.tags.indexOf(tag)
     if (index >= 0) {
       this.tags[index] = value
-      this.tags = [...this.tags] // Trigger change detection
+      this.tags = [...this.tags]
+    }
+  }
+
+  fileSelected(event: UploadFileData[]) {
+    if (event && event.length > 0) {
+      this.uploadFiles = event
+    } else {
+      this.uploadFiles = []
     }
   }
 
@@ -124,7 +137,6 @@ export class SpNewsFormComponent {
     const payload = {
       ...this.form.value,
       file_image_id: fileImageId,
-      tags: this.tags || [],
     }
 
     if (this.data?.Links?.id) {
@@ -150,6 +162,6 @@ export class SpNewsFormComponent {
   }
 
   getInitialFiles(): { id: string }[] {
-    return this.data?.Links?.file_image_id ? [{ id: this.data.Links.file_image_id }] : []
+    return this.uploadFiles.map((file) => ({ id: file.uploadData.id }))
   }
 }
