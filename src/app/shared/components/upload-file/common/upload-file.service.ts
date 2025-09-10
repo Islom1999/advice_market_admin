@@ -7,6 +7,9 @@ import { IUploadFile } from './upload-file.model'
   providedIn: 'root',
 })
 export class UploadFileService {
+  deleteFile(id: string) {
+    throw new Error('Method not implemented.')
+  }
   constructor(private http: HttpClient) {}
 
   public baseFileUrl = `https://api.yuristmarket.uz/api/files`

@@ -87,4 +87,11 @@ export const defaultNavigation: FuseNavigationItem[] = [
     icon: 'heroicons_outline:adjustments-vertical',
     link: '/sp-news-category',
   },
+  {
+    id: 'client-user',
+    title: 'Yuristlar categoriyasi',
+    type: 'basic',
+    icon: 'heroicons_outline:adjustments-vertical',
+    link: '/client-user',
+  },
 ]

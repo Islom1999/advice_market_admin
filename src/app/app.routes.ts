@@ -115,6 +115,10 @@ export const appRoutes: Route[] = [
         path: 'sp-news-category',
         loadChildren: () => import('app/modules/admin/sp-news-category/sp-news-category.routes'),
       },
+      {
+        path: 'client-user',
+        loadChildren: () => import('app/modules/admin/sp-advice-category/sp-advice-category.routes'),
+      },
     ],
   },
 ]

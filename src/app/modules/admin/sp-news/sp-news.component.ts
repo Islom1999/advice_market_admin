@@ -22,7 +22,6 @@ import { SpNewsFormComponent } from './sp-news-form/sp-news-form.component'
   ],
 })
 export class SpNewsComponent {
-  private $service = inject(SpNewsService)
   private $serviceGrid = inject(SpNewsGridService)
   private dialog = inject(MatDialog)
 

@@ -7,9 +7,9 @@
       </div>
       <div class="flex flex-col text-left">
         <span class="text-gray-700">Choose file(s)</span>
-        <span class="text-sm text-gray-500"
-          >Allowed types: {{ FILE_ALLOWED_MIMES[acceptType]?.join(', ') || 'image/*' }}</span
-        >
+        <span class="text-sm text-gray-500">
+          Allowed types: {{ FILE_ALLOWED_MIMES[acceptType]?.join(', ') || 'image/*' }}
+        </span>
       </div>
     </label>
   }
@@ -32,9 +32,6 @@
             [src]="getFilePreview(fileItem)"
             class="w-16 h-16 object-cover rounded"
           />
-          <span class="text-sm text-gray-500">{{
-            fileItem.uploadData?.file_orginal_name || 'No name'
-          }}</span>
         }
         @case ('video') {
           <video
@@ -43,9 +40,6 @@
             class="w-32 h-20"
             controls
           ></video>
-          <span class="text-sm text-gray-500">{{
-            fileItem.uploadData?.file_orginal_name || 'No name'
-          }}</span>
         }
         @case ('pdf') {
           <a

@@ -22,7 +22,6 @@ import { SpLinksFormComponent } from './sp-links-form/sp-links-form.component'
   ],
 })
 export class SpLinksComponent {
-  private $service = inject(SpLinksService)
   private $serviceGrid = inject(SpLinksGridService)
   private dialog = inject(MatDialog)
 
