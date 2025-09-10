@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Inject } from '@angular/core'
+import { ChangeDetectionStrategy, Component, inject, Inject, OnInit } from '@angular/core'
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms'
 import { MatButtonModule } from '@angular/material/button'
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog'
@@ -8,7 +8,10 @@ import { ISpLinks } from '../common/sp-links.model'
 import { SpLinksService } from '../common/sp-links.service'
 import { CommonModule } from '@angular/common'
 import { UploadFileComponent } from 'app/shared/components/upload-file/upload-file.component'
-import { UploadFileData } from 'app/shared/components/upload-file/common/upload-file.model'
+import {
+  IUploadFile,
+  UploadFileData,
+} from 'app/shared/components/upload-file/common/upload-file.model'
 
 @Component({
   selector: 'app-sp-links-form',
@@ -25,7 +28,7 @@ import { UploadFileData } from 'app/shared/components/upload-file/common/upload-
   styleUrl: './sp-links-form.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SpLinksFormComponent {
+export class SpLinksFormComponent implements OnInit {
   private $service = inject(SpLinksService)
   dialogRef = inject(MatDialogRef<SpLinksFormComponent>)
   fb = inject(FormBuilder)
@@ -43,6 +46,14 @@ export class SpLinksFormComponent {
         link: data.Links.link || '',
       })
       this.previousFileId = data.Links.file_image_id || null
+    }
+  }
+
+  ngOnInit(): void {
+    if (this.data?.Links?.file_image_id) {
+      this.uploadFiles = [
+        { file: null, uploadData: { id: this.data.Links.file_image_id } as IUploadFile },
+      ]
     }
   }
 
@@ -64,6 +75,8 @@ export class SpLinksFormComponent {
   fileSelected(event: UploadFileData[]) {
     if (event && event.length > 0) {
       this.uploadFiles = event
+    } else {
+      this.uploadFiles = []
     }
   }
 
@@ -104,6 +117,6 @@ export class SpLinksFormComponent {
   }
 
   getInitialFiles(): { id: string }[] {
-    return this.data?.Links?.file_image_id ? [{ id: this.data.Links.file_image_id }] : []
+    return this.uploadFiles.map((file) => ({ id: file.uploadData.id }))
   }
 }

@@ -48,7 +48,6 @@ export class UploadFileComponent implements OnChanges {
       uploadData: { id: file.id } as IUploadFile,
     }))
     this.cdr.markForCheck()
-    console.log(this.selectedFiles)
   }
 
   focusFileInput() {
@@ -64,11 +63,9 @@ export class UploadFileComponent implements OnChanges {
   }
 
   removeFile(file: UploadFileData) {
-    this.selectedFiles = this.selectedFiles.filter((f) => f !== file)
-    this.fileSelected.emit(this.selectedFiles)
+    this.selectedFiles = this.selectedFiles.filter((f) => f != file)
     this.cdr.markForCheck()
-    console.log(this.selectedFiles, 'remove')
-    console.log(file, 'remove')
+    this.fileSelected.emit(this.selectedFiles)
   }
 
   clearFiles() {
@@ -112,9 +109,9 @@ export class UploadFileComponent implements OnChanges {
       if (validFiles[0]) {
         this._fileService.uploadFile(this.uploadUrl, validFiles[0]).subscribe((event) => {
           uploadFile.push({ file: validFiles[0], uploadData: event })
-          this.selectedFiles = [uploadFile[0]]
-          this.fileSelected.emit(this.selectedFiles)
+          this.selectedFiles = [...uploadFile]
           this.cdr.markForCheck()
+          this.fileSelected.emit(this.selectedFiles)
         })
       }
     }
