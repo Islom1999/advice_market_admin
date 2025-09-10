@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common'
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   EventEmitter,
@@ -39,12 +40,15 @@ export class UploadFileComponent implements OnChanges {
   FILE_ALLOWED_MIMES = Constants.FILE_ALLOWED_MIMES
 
   private _fileService = inject(UploadFileService)
+  private cdr = inject(ChangeDetectorRef)
 
   ngOnChanges() {
     this.selectedFiles = (this.files || []).map((file) => ({
       file: null,
       uploadData: { id: file.id } as IUploadFile,
     }))
+    this.cdr.markForCheck()
+    console.log(this.selectedFiles)
   }
 
   focusFileInput() {
@@ -62,6 +66,9 @@ export class UploadFileComponent implements OnChanges {
   removeFile(file: UploadFileData) {
     this.selectedFiles = this.selectedFiles.filter((f) => f !== file)
     this.fileSelected.emit(this.selectedFiles)
+    this.cdr.markForCheck()
+    console.log(this.selectedFiles, 'remove')
+    console.log(file, 'remove')
   }
 
   clearFiles() {
@@ -70,6 +77,7 @@ export class UploadFileComponent implements OnChanges {
       this.fileInput.nativeElement.value = ''
     }
     this.fileSelected.emit([])
+    this.cdr.markForCheck()
   }
 
   onFileChange(event: Event) {
@@ -98,6 +106,7 @@ export class UploadFileComponent implements OnChanges {
 
         this.selectedFiles = [...this.selectedFiles, ...uploadFile]
         this.fileSelected.emit(this.selectedFiles)
+        this.cdr.markForCheck()
       })
     } else {
       if (validFiles[0]) {
@@ -105,6 +114,7 @@ export class UploadFileComponent implements OnChanges {
           uploadFile.push({ file: validFiles[0], uploadData: event })
           this.selectedFiles = [uploadFile[0]]
           this.fileSelected.emit(this.selectedFiles)
+          this.cdr.markForCheck()
         })
       }
     }

@@ -88,10 +88,17 @@ export const defaultNavigation: FuseNavigationItem[] = [
     link: '/sp-news-category',
   },
   {
-    id: 'client-user',
+    id: 'sp-advice-category',
     title: 'Yuristlar categoriyasi',
     type: 'basic',
     icon: 'heroicons_outline:adjustments-vertical',
-    link: '/client-user',
+    link: '/sp-advice-category',
+  },
+  {
+    id: 'sp-advice-service',
+    title: 'Yuristlar servisi',
+    type: 'basic',
+    icon: 'heroicons_outline:adjustments-vertical',
+    link: '/sp-advice-service',
   },
 ]

@@ -1,0 +1,71 @@
+<h2 mat-dialog-title>{{ data?.Links ? 'Tahrirlash' : "Yangi qo'shish" }}</h2>
+
+<form
+  class="flex flex-col gap-2 mt-4 w-100"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+  mat-dialog-content
+>
+  <!-- File Image ID -->
+  <div class="item">
+    <app-upload-file
+      [multiple]="false"
+      (fileSelected)="($event)"
+      [uploadUrl]="uploadUrl"
+      [files]="getInitialFiles()"
+    ></app-upload-file>
+  </div>
+
+  <!-- Name Uz -->
+  <mat-form-field appearance="outline" class="w-100">
+    <mat-label>Name (Uz)</mat-label>
+    <input matInput formControlName="name_uz" />
+  </mat-form-field>
+
+  <!-- Name Kr -->
+  <mat-form-field appearance="outline" class="w-100">
+    <mat-label>Name (Kr)</mat-label>
+    <input matInput formControlName="name_kr" />
+  </mat-form-field>
+
+  <!-- Name Ru -->
+  <mat-form-field appearance="outline" class="w-100">
+    <mat-label>Name (Ru)</mat-label>
+    <input matInput formControlName="name_ru" />
+  </mat-form-field>
+
+  <!-- Description Uz -->
+  <mat-form-field appearance="outline" class="w-100">
+    <mat-label>Description (Uz)</mat-label>
+    <textarea matInput formControlName="description_uz"></textarea>
+  </mat-form-field>
+
+  <!-- Description Kr -->
+  <mat-form-field appearance="outline" class="w-100">
+    <mat-label>Description (Kr)</mat-label>
+    <textarea matInput formControlName="description_kr"></textarea>
+  </mat-form-field>
+
+  <!-- Description Ru -->
+  <mat-form-field appearance="outline" class="w-100">
+    <mat-label>Description (Ru)</mat-label>
+    <textarea matInput formControlName="description_ru"></textarea>
+  </mat-form-field>
+
+  <!-- Actions -->
+  <div mat-dialog-actions>
+    <div class="flex justify-between w-full">
+      <div>
+        <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
+          Saqlash
+        </button>
+        <button mat-button type="button" (click)="dialogRef.close()">Bekor qilish</button>
+      </div>
+      <div>
+        @if (data?.Links) {
+          <button mat-button type="button" color="warn" (click)="delete()">O'chirish</button>
+        }
+      </div>
+    </div>
+  </div>
+</form>

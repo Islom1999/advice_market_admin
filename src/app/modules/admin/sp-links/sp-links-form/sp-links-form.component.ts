@@ -62,7 +62,6 @@ export class SpLinksFormComponent {
   })
 
   fileSelected(event: UploadFileData[]) {
-    console.log('File event:', event) // 🔍 qaysi propertylar borligini ko‘ring
     if (event && event.length > 0) {
       this.uploadFiles = event
     }
