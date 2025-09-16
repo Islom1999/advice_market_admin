@@ -10,7 +10,7 @@
   <div class="item">
     <app-upload-file
       [multiple]="false"
-      (fileSelected)="($event)"
+      (fileSelected)="fileSelected($event)"
       [uploadUrl]="uploadUrl"
       [files]="getInitialFiles()"
     ></app-upload-file>
