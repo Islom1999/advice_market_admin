@@ -1,4 +1,4 @@
-<app-wrapper-basic [title]="title">
+<app-wrapper-basic [title]="titleTopShow ? title : ''">
   <ng-container titleLeft>
     <ng-container *ngTemplateOutlet="titleTemplate; context: { $implicit: dt }"></ng-container>
   </ng-container>

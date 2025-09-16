@@ -55,6 +55,7 @@ export class MaterialGridComponent<T> implements AfterViewInit {
   @Input() showAddButton = true
   @Input() showExportButton = false
   @Input() showExportButtons = false
+  @Input() titleTopShow = true
 
   @Output() onClickAdd = new EventEmitter<void>()
   @Output() onRowSelect = new EventEmitter<T>()

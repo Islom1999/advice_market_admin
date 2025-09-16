@@ -17,6 +17,7 @@ export abstract class GridServiceMaterial<T = any> {
   // Loading skeletonlar uchun boshlang‘ich
   public data = signal<T[]>(Array.from({ length: 0 }).map((_, i) => ({ loading: true }) as T))
   public totalRecords: number
+  public parentId: string
 
   // Sahifalash
   public pageEvent: PageEvent = {

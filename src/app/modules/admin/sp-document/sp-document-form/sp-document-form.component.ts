@@ -1,0 +1,272 @@
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  inject,
+  Inject,
+} from '@angular/core'
+import { toSignal } from '@angular/core/rxjs-interop'
+import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
+import { MatButtonModule } from '@angular/material/button'
+import { MatFormFieldModule } from '@angular/material/form-field'
+import { MatInputModule } from '@angular/material/input'
+import { MatSelectModule } from '@angular/material/select'
+import {
+  GridServiceMaterial,
+  IColumn,
+  MaterialGridComponent,
+  WrapperBasicComponent,
+} from 'app/shared'
+import { FileTypeListByDocument, ISpDocument } from '../common/sp-document.model'
+import { SpDocumentService } from '../common/sp-document.service'
+import { NgFor, NgIf } from '@angular/common'
+import { MatIconModule } from '@angular/material/icon'
+import { QuillModule } from 'ngx-quill'
+import {
+  SpDocumentFieldsGridService,
+  SpDocumentFieldsService,
+} from '../common/sp-document-fields.service'
+import { ActivatedRoute, Router } from '@angular/router'
+import { UploadFileComponent } from 'app/shared/components/upload-file/upload-file.component'
+import {
+  IUploadFile,
+  UploadFileData,
+} from 'app/shared/components/upload-file/common/upload-file.model'
+import { SpDocumentFieldFormComponent } from '../sp-document-field-form/sp-document-field-form.component'
+import { MatDialog } from '@angular/material/dialog'
+import { SpDocumentCategoryService } from '../../sp-document-category/common/sp-document-category.service'
+import { FileType } from 'app/shared/enums/file_type'
+
+@Component({
+  selector: 'app-sp-document-form',
+  imports: [
+    NgIf,
+    NgFor,
+    WrapperBasicComponent,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    MatSelectModule,
+    MatIconModule,
+    QuillModule,
+    MaterialGridComponent,
+    UploadFileComponent,
+  ],
+  templateUrl: './sp-document-form.component.html',
+  styleUrl: './sp-document-form.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    SpDocumentFieldsService,
+    {
+      provide: GridServiceMaterial,
+      useExisting: SpDocumentFieldsGridService,
+    },
+  ],
+})
+export class SpDocumentFormComponent {
+  private $service = inject(SpDocumentService)
+  private $spDocumentCategoryService = inject(SpDocumentCategoryService)
+  private $spDocumentFieldsGridService = inject(SpDocumentFieldsGridService)
+  cdr = inject(ChangeDetectorRef)
+  fb = inject(FormBuilder)
+  router = inject(Router)
+  route = inject(ActivatedRoute)
+  dialog = inject(MatDialog)
+
+  spDocumentCategory = toSignal(this.$spDocumentCategoryService.getAll())
+  fileTypeListByDocument = FileTypeListByDocument
+
+  id: string = this.route.snapshot.params['id']
+  data!: ISpDocument
+  uploadFiles: UploadFileData[] = []
+  uploadUrl = `${this.$service.baseApi.apiBaseUrl}/admin/sp-document/upload/image`
+
+  editorModules = {
+    toolbar: [
+      [{ font: [] }], // shrift
+      [{ size: ['small', false, 'large', 'huge'] }], // font size
+      ['bold', 'italic', 'underline', 'strike'], // bold, italic...
+      [{ color: [] }, { background: [] }], // ranglar
+      [{ script: 'sub' }, { script: 'super' }], // subscript/superscript
+      [{ header: 1 }, { header: 2 }], // H1, H2
+      [{ list: 'ordered' }, { list: 'bullet' }], // ro‘yxatlar
+      [{ indent: '-1' }, { indent: '+1' }], // indents
+      [{ align: [] }], // text align
+    ],
+  }
+
+  constructor() {
+    this.loadData()
+  }
+
+  form = this.fb.group({
+    name_uz: ['', Validators.required],
+    name_kr: ['', Validators.required],
+    name_ru: ['', Validators.required],
+
+    description_uz: [this.data?.description_uz || '', Validators.required],
+    description_ru: [this.data?.description_ru || '', Validators.required],
+    description_kr: [this.data?.description_kr || '', Validators.required],
+
+    tags: this.fb.array(this.data?.tags?.map((t) => this.fb.control(t)) || []),
+
+    sp_document_category_id: [this.data?.sp_document_category_id || '', Validators.required],
+    content: [this.data?.content || '', Validators.required],
+    file_type: [FileType.pdf || '', Validators.required],
+  })
+
+  columns: IColumn[] = [
+    {
+      field: 'key',
+      header: 'key',
+    },
+    {
+      field: 'name_uz',
+      header: 'name_uz',
+    },
+    {
+      field: 'type',
+      header: 'type',
+    },
+  ]
+
+  loadData() {
+    if (this.id) {
+      this.$spDocumentFieldsGridService.parentId = this.id
+      this.$service.getById(this.id).subscribe((data) => {
+        this.$spDocumentFieldsGridService.onLoadPage(this.$spDocumentFieldsGridService.pageEvent)
+
+        if (data) {
+          this.data = data
+          this.form.patchValue(this.data)
+
+          // tags alohida handle qilinadi
+          if (this.data?.tags?.length) {
+            const tagsArray = this.form.get('tags') as FormArray
+            tagsArray.clear()
+            this.data.tags.forEach((tag) => {
+              tagsArray.push(this.fb.control(tag))
+            })
+          }
+
+          if (this.data?.file_image_id) {
+            this.uploadFiles = [
+              { file: null, uploadData: { id: this.data.file_image_id } as IUploadFile },
+            ]
+          }
+        }
+      })
+    }
+  }
+
+  onClickAdd(event: any) {
+    this.dialog
+      .open(SpDocumentFieldFormComponent, {
+        data: { sp_document_id: this.id },
+      })
+      .afterClosed()
+      .subscribe((res) => {
+        if (res) {
+          this.$spDocumentFieldsGridService.onLoadPage(this.$spDocumentFieldsGridService.pageEvent)
+        }
+      })
+  }
+
+  onRowSelect(event: ISpDocument) {
+    this.dialog
+      .open(SpDocumentFieldFormComponent, {
+        data: { data: event, sp_document_id: this.id },
+      })
+      .afterClosed()
+      .subscribe((res) => {
+        if (res) {
+          this.$spDocumentFieldsGridService.onLoadPage(this.$spDocumentFieldsGridService.pageEvent)
+        }
+      })
+  }
+
+  fileSelected(event: UploadFileData[]) {
+    console.log(event)
+
+    if (event && event.length > 0) {
+      this.uploadFiles = [...event]
+    } else {
+      this.uploadFiles = []
+    }
+  }
+
+  getInitialFiles(): { id: string }[] {
+    return this.uploadFiles.map((file) => ({ id: file.uploadData.id }))
+  }
+
+  get tags(): FormArray {
+    return this.form.get('tags') as FormArray
+  }
+
+  addTag() {
+    this.tags.push(this.fb.control(''))
+    this.cdr.markForCheck()
+  }
+
+  removeTag(i: number) {
+    this.tags.removeAt(i)
+    this.cdr.markForCheck()
+  }
+
+  submit() {
+    if (this.uploadFiles.length) {
+      if (this.form.valid) {
+        if (this.data) {
+          this.$service
+            .update(this.data.id, {
+              ...this.form.value,
+              file_image_id: this.uploadFiles[0].uploadData.id,
+              file_type: this.form.get('file_type').value as FileType,
+            })
+            .subscribe({
+              next: () => {
+                this.router.navigate(['/sp-document'])
+              },
+              error: (err) => {
+                console.log(err)
+              },
+            })
+        } else {
+          this.$service
+            .create({
+              ...this.form.value,
+              file_image_id: this.uploadFiles[0].uploadData.id,
+              file_type: this.form.get('file_type').value as FileType,
+            })
+            .subscribe({
+              next: (data) => {
+                this.data = data
+                this.id = data.id
+                this.loadData()
+                this.router.navigate(['/sp-document', 'update', data.id])
+              },
+              error: (err) => {
+                console.log(err)
+              },
+            })
+        }
+      }
+    }
+  }
+
+  delete() {
+    if (this.data) {
+      this.$service.delete(this.data.id).subscribe({
+        next: () => {},
+        error: (err) => {
+          console.log(err)
+        },
+      })
+    }
+  }
+
+  cancel() {
+    this.router.navigate(['/sp-document'])
+  }
+}

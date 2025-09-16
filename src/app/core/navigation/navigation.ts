@@ -101,4 +101,18 @@ export const defaultNavigation: FuseNavigationItem[] = [
     icon: 'heroicons_outline:adjustments-vertical',
     link: '/sp-advice-service',
   },
+  {
+    id: 'sp-document-category',
+    title: 'Sp Documet Category',
+    type: 'basic',
+    icon: 'heroicons_outline:adjustments-vertical',
+    link: '/sp-document-category',
+  },
+  {
+    id: 'sp-document',
+    title: 'Sp Document',
+    type: 'basic',
+    icon: 'heroicons_outline:adjustments-vertical',
+    link: '/sp-document',
+  },
 ]

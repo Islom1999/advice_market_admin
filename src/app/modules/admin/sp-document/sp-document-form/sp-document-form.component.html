@@ -1,0 +1,152 @@
+<!-- document-form.component.html -->
+<app-wrapper-basic [title]="data ? 'Tahrirlash' : 'Yangi qo\'shish'">
+  <ng-container titleLeft></ng-container>
+  <ng-container titleRight></ng-container>
+
+  <div body>
+    <div class="flex gap-2">
+      <div class="left">
+        <h2 mat-dialog-title>{{ 'Document' }}</h2>
+
+        <form
+          class="flex flex-col gap-2 mt-4"
+          [formGroup]="form"
+          (ngSubmit)="submit()"
+          mat-dialog-content
+        >
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col w-200 mb-4">
+              <!-- Content -->
+              <h3>Content</h3>
+              <quill-editor
+                formControlName="content"
+                [modules]="editorModules"
+                [style]="{ height: '200px' }"
+                theme="snow"
+              ></quill-editor>
+              <!-- theme="bubble" -->
+              <hr />
+            </div>
+            <div class="flex flex-col w-200">
+              <div class="item mb-6">
+                <app-upload-file
+                  [multiple]="false"
+                  (fileSelected)="fileSelected($event)"
+                  [uploadUrl]="uploadUrl"
+                  [files]="getInitialFiles()"
+                ></app-upload-file>
+              </div>
+
+              <!-- Names -->
+              <div class="flex gap-2">
+                <mat-form-field appearance="outline" class="w-full">
+                  <mat-label>Name (Uz)</mat-label>
+                  <input matInput formControlName="name_uz" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="w-full">
+                  <mat-label>Name (Kr)</mat-label>
+                  <input matInput formControlName="name_kr" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="w-full">
+                  <mat-label>Name (Ru)</mat-label>
+                  <input matInput formControlName="name_ru" />
+                </mat-form-field>
+              </div>
+
+              <div class="flex gap-2">
+                <!-- Category -->
+                <div class="item">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Document Category ID</mat-label>
+                    <mat-select formControlName="sp_document_category_id" required>
+                      @for (item of spDocumentCategory(); track $index) {
+                        <mat-option [value]="item.id">
+                          {{ item?.name_uz }}
+                        </mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+
+                <!-- File type -->
+                <div class="item">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>File Type</mat-label>
+                    <mat-select formControlName="file_type" required>
+                      @for (item of fileTypeListByDocument; track $index) {
+                        <mat-option [value]="item.value">
+                          {{ item?.label }}
+                        </mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <!-- Descriptions -->
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Description (Uz)</mat-label>
+                <textarea matInput formControlName="description_uz"></textarea>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Description (Kr)</mat-label>
+                <textarea matInput formControlName="description_kr"></textarea>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Description (Ru)</mat-label>
+                <textarea matInput formControlName="description_ru"></textarea>
+              </mat-form-field>
+
+              <div class="item">
+                <div formArrayName="tags" class="flex justify-between gap-2 flex-wrap">
+                  <div *ngFor="let tag of tags.controls; let i = index" class="flex gap-2 w-90">
+                    <mat-form-field appearance="outline" class="flex-1">
+                      <mat-label>Tag {{ i + 1 }}</mat-label>
+                      <input matInput [formControlName]="i" />
+                    </mat-form-field>
+                    <button mat-icon-button color="warn" (click)="removeTag(i)" type="button">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
+                </div>
+                <button mat-stroked-button type="button" (click)="addTag()">+ Add Tag</button>
+              </div>
+              <!-- Tags -->
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div mat-dialog-actions>
+            <div class="flex justify-between w-full">
+              <div class="item">
+                <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
+                  Saqlash
+                </button>
+                <button mat-button type="button" (click)="cancel()">Bekor qilish</button>
+              </div>
+              <div class="item" *ngIf="data">
+                <button mat-button type="button" color="warn" (click)="delete()">O'chirish</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="right w-full">
+        @if (this.id) {
+          <app-grid
+            [title]="'Sp Document Fields ro\'yhati'"
+            [titleTopShow]="false"
+            [columns]="columns"
+            [showAddButton]="true"
+            (onClickAdd)="onClickAdd($event)"
+            (onRowSelect)="onRowSelect($event)"
+          ></app-grid>
+        }
+      </div>
+    </div>
+  </div>
+</app-wrapper-basic>
