@@ -20,6 +20,7 @@ import { MatChipsModule } from '@angular/material/chips'
 import { CommonModule } from '@angular/common'
 import { COMMA, ENTER } from '@angular/cdk/keycodes'
 import { MatChipInputEvent } from '@angular/material/chips'
+import { MatIconModule } from '@angular/material/icon'
 
 @Component({
   selector: 'app-sp-news-form',
@@ -34,6 +35,7 @@ import { MatChipInputEvent } from '@angular/material/chips'
     QuillModule,
     UploadFileComponent,
     MatChipsModule,
+    MatIconModule,
   ],
   templateUrl: './sp-news-form.component.html',
   styleUrl: './sp-news-form.component.css',

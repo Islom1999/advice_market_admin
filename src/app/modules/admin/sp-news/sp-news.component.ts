@@ -30,18 +30,18 @@ export class SpNewsComponent {
       field: 'title',
       header: 'Title',
     },
-    {
-      field: 'description',
-      header: 'Description',
-    },
-    {
-      field: 'sp_news_category_id',
-      header: 'Category ID',
-    },
-    {
-      field: 'admin_id',
-      header: 'Admin ID',
-    },
+    // {
+    //   field: 'description',
+    //   header: 'Description',
+    // },
+    // {
+    //   field: 'sp_news_category_id',
+    //   header: 'Category ID',
+    // },
+    // {
+    //   field: 'admin_id',
+    //   header: 'Admin ID',
+    // },
   ]
 
   onClickAdd(event: any) {
