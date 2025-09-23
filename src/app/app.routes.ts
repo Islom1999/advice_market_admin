@@ -133,6 +133,14 @@ export const appRoutes: Route[] = [
         path: 'sp-document',
         loadChildren: () => import('app/modules/admin/sp-document/sp-document.routes'),
       },
+      {
+        path: 'client-user',
+        loadChildren: () => import('app/modules/admin/client-user/client-user.routes'),
+      },
+      {
+        path: 'client-offer',
+        loadChildren: () => import('app/modules/admin/client-offer/client-offer.routes'),
+      },
     ],
   },
 ]

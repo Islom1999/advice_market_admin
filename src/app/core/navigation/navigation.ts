@@ -159,4 +159,27 @@ export const defaultNavigation: FuseNavigationItem[] = [
       },
     ],
   },
+
+  {
+    id: 'document-management',
+    title: 'Client Management',
+    type: 'group',
+    icon: 'heroicons_outline:folder',
+    children: [
+      {
+        id: 'client-user',
+        title: 'Foydalanuvchilar',
+        type: 'basic',
+        icon: 'heroicons_outline:folder-plus',
+        link: '/client-user',
+      },
+      {
+        id: 'client-offer',
+        title: 'Foydalanuvchi fakliflari',
+        type: 'basic',
+        icon: 'heroicons_outline:document-duplicate',
+        link: '/client-offer',
+      },
+    ],
+  },
 ]
