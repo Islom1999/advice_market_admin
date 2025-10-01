@@ -6,12 +6,14 @@ export const defaultNavigation: FuseNavigationItem[] = [
   {
     id: 'admin-management',
     title: 'Admin Management',
+    permissions: ['super', 'permission_view', 'role_view', 'admin_view'],
     type: 'group',
     icon: 'heroicons_outline:cog-6-tooth',
     children: [
       {
         id: 'admin-permission',
         title: 'Permissions',
+        permissions: ['super', 'permission_view'],
         type: 'basic',
         icon: 'heroicons_outline:key',
         link: '/admin-permission',
@@ -19,6 +21,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
       {
         id: 'admin-role',
         title: 'Roles',
+        permissions: ['super', 'role_view'],
         type: 'basic',
         icon: 'heroicons_outline:identification',
         link: '/admin-role',
@@ -26,6 +29,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
       {
         id: 'admin-user',
         title: 'Admins',
+        permissions: ['super', 'admin_view'],
         type: 'basic',
         icon: 'heroicons_outline:user-circle',
         link: '/admin-user',
@@ -37,12 +41,14 @@ export const defaultNavigation: FuseNavigationItem[] = [
   {
     id: 'system-settings',
     title: 'System Settings',
+    permissions: ['super', 'translation_view', 'premium_view'],
     type: 'group',
     icon: 'heroicons_outline:cog-8-tooth',
     children: [
       {
         id: 'translation',
         title: 'Translations',
+        permissions: ['super', 'translation_view'],
         type: 'basic',
         icon: 'heroicons_outline:language',
         link: '/translation',
@@ -50,6 +56,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
       {
         id: 'sp-premium-plan',
         title: 'Premium Plans',
+        permissions: ['super', 'premium_view'],
         type: 'basic',
         icon: 'heroicons_outline:currency-dollar',
         link: '/sp-premium-plan',
@@ -61,12 +68,14 @@ export const defaultNavigation: FuseNavigationItem[] = [
   {
     id: 'location-management',
     title: 'Location Management',
+    permissions: ['super', 'region_view', 'district_view'],
     type: 'group',
     icon: 'heroicons_outline:map',
     children: [
       {
         id: 'sp-region',
         title: 'Regions',
+        permissions: ['super', 'region_view'],
         type: 'basic',
         icon: 'heroicons_outline:globe-alt',
         link: '/sp-region',
@@ -74,6 +83,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
       {
         id: 'sp-district',
         title: 'Districts',
+        permissions: ['super', 'district_view'],
         type: 'basic',
         icon: 'heroicons_outline:map-pin',
         link: '/sp-district',
@@ -85,12 +95,14 @@ export const defaultNavigation: FuseNavigationItem[] = [
   {
     id: 'content-management',
     title: 'Content Management',
+    permissions: ['super', 'links_view', 'news_view', 'news_category_view'],
     type: 'group',
     icon: 'heroicons_outline:document-text',
     children: [
       {
         id: 'sp-links',
         title: 'Links',
+        permissions: ['super', 'links_view'],
         type: 'basic',
         icon: 'heroicons_outline:link',
         link: '/sp-links',
@@ -98,6 +110,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
       {
         id: 'sp-news',
         title: 'News',
+        permissions: ['super', 'news_view'],
         type: 'basic',
         icon: 'heroicons_outline:newspaper',
         link: '/sp-news',
@@ -105,6 +118,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
       {
         id: 'sp-news-category',
         title: 'News Categories',
+        permissions: ['super', 'news_category_view'],
         type: 'basic',
         icon: 'heroicons_outline:rectangle-group',
         link: '/sp-news-category',
@@ -116,12 +130,14 @@ export const defaultNavigation: FuseNavigationItem[] = [
   {
     id: 'legal-services',
     title: 'Legal Services',
+    permissions: ['super', 'sp_advice_category_view', 'sp_advice_service_view'],
     type: 'group',
     icon: 'heroicons_outline:scale',
     children: [
       {
         id: 'sp-advice-category',
         title: 'Advice Categories',
+        permissions: ['super', 'sp_advice_category_view'],
         type: 'basic',
         icon: 'heroicons_outline:folder-open',
         link: '/sp-advice-category',
@@ -129,6 +145,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
       {
         id: 'sp-advice-service',
         title: 'Advice Services',
+        permissions: ['super', 'sp_advice_service_view'],
         type: 'basic',
         icon: 'heroicons_outline:briefcase',
         link: '/sp-advice-service',
@@ -140,12 +157,14 @@ export const defaultNavigation: FuseNavigationItem[] = [
   {
     id: 'document-management',
     title: 'Document Management',
+    permissions: ['super', 'sp_document_category_view', 'sp_document_view'],
     type: 'group',
     icon: 'heroicons_outline:folder',
     children: [
       {
         id: 'sp-document-category',
         title: 'Document Categories',
+        permissions: ['super', 'sp_document_category_view'],
         type: 'basic',
         icon: 'heroicons_outline:folder-plus',
         link: '/sp-document-category',
@@ -153,6 +172,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
       {
         id: 'sp-document',
         title: 'Documents',
+        permissions: ['super', 'sp_document_view'],
         type: 'basic',
         icon: 'heroicons_outline:document-duplicate',
         link: '/sp-document',
@@ -161,14 +181,16 @@ export const defaultNavigation: FuseNavigationItem[] = [
   },
 
   {
-    id: 'document-management',
+    id: 'client-management',
     title: 'Client Management',
+    permissions: ['super', 'client_user_view', 'client_offer_view'],
     type: 'group',
     icon: 'heroicons_outline:folder',
     children: [
       {
         id: 'client-user',
         title: 'Foydalanuvchilar',
+        permissions: ['super', 'client_user_view'],
         type: 'basic',
         icon: 'heroicons_outline:folder-plus',
         link: '/client-user',
@@ -176,6 +198,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
       {
         id: 'client-offer',
         title: 'Foydalanuvchi fakliflari',
+        permissions: ['super', 'client_offer_view'],
         type: 'basic',
         icon: 'heroicons_outline:document-duplicate',
         link: '/client-offer',

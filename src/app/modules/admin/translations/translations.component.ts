@@ -4,10 +4,12 @@ import { MaterialGridComponent, GridServiceMaterial, IColumn } from 'app/shared'
 import { ITranslations } from './common/translations.model'
 import { TranslationsGridService, TranslationsService } from './common/translations.service'
 import { TranslationsFormComponent } from './translations-form/translations-form.component'
+import { HasPermissionDirective } from 'app/core/auth/directives/has-role.directive'
+import { HasPermissionPipe } from 'app/core/auth/pipes/has_permission.pipe'
 
 @Component({
   selector: 'app-translations',
-  imports: [MaterialGridComponent],
+  imports: [MaterialGridComponent, HasPermissionPipe],
   templateUrl: './translations.component.html',
   styleUrl: './translations.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

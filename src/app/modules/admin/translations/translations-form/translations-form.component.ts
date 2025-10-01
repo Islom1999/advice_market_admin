@@ -13,6 +13,7 @@ import { MatInputModule } from '@angular/material/input'
 import { MatSelectModule } from '@angular/material/select'
 import { ITranslations, TranslationType, TranslationTypeText } from '../common/translations.model'
 import { TranslationsService } from '../common/translations.service'
+import { HasPermissionDirective } from 'app/core/auth/directives/has-role.directive'
 
 @Component({
   selector: 'app-translations-form',
@@ -22,6 +23,7 @@ import { TranslationsService } from '../common/translations.service'
     MatInputModule,
     MatButtonModule,
     MatSelectModule,
+    HasPermissionDirective,
   ],
   templateUrl: './translations-form.component.html',
   styleUrl: './translations-form.component.css',

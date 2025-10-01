@@ -2,6 +2,7 @@
   [title]="'Tarjimalar ro\'yhati'"
   [columns]="columns"
   [showAddButton]="true"
+  [showAddButton]="['super', 'translation_create'] | hasPermission"
   (onClickAdd)="onClickAdd($event)"
   (onRowSelect)="onRowSelect($event)"
 ></app-grid>

@@ -58,14 +58,28 @@
   <div mat-dialog-actions>
     <div class="flex justify-between">
       <div class="item">
-        <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
+        <button
+          *hasPermission="['super', 'translation_update']"
+          mat-raised-button
+          color="primary"
+          type="submit"
+          [disabled]="form.invalid"
+        >
           Saqlash
         </button>
         <button mat-button type="button" (click)="dialogRef.close()">Bekor qilish</button>
       </div>
       <div class="item">
         @if (data?.Translations) {
-          <button mat-button type="button" color="warn" (click)="delete()">O'chirish</button>
+          <button
+            *hasPermission="['super', 'translation_delete']"
+            mat-button
+            type="button"
+            color="warn"
+            (click)="delete()"
+          >
+            O'chirish
+          </button>
         }
       </div>
     </div>
