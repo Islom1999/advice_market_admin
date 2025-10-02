@@ -138,6 +138,16 @@ export const appRoutes: Route[] = [
         loadChildren: () => import('app/modules/admin/client-user/client-user.routes'),
       },
       {
+        path: 'server-event-history',
+        loadChildren: () =>
+          import('app/modules/admin/server-event-history/server-event-history.routes'),
+      },
+      {
+        path: 'transactions',
+        loadChildren: () =>
+          import('app/modules/admin/transactions/transactions.routes'),
+      },
+      {
         path: 'client-offer',
         loadChildren: () => import('app/modules/admin/client-offer/client-offer.routes'),
       },

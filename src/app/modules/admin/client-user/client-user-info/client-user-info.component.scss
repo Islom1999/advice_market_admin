@@ -1,0 +1,33 @@
+﻿:host {
+  display: block;
+}
+
+:host ::ng-deep .snackbar-success {
+  background-color: #16a34a;
+  color: #ffffff;
+}
+
+:host ::ng-deep .snackbar-error {
+  background-color: #dc2626;
+  color: #ffffff;
+}
+
+mat-card {
+  border-radius: 1rem;
+}
+
+mat-card mat-card-header {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+mat-card mat-card-content {
+  padding-top: 1.5rem;
+}
+
+button mat-spinner {
+  margin-right: 8px;
+}
+
+button mat-icon {
+  margin-right: 8px;
+}

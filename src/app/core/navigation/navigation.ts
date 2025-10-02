@@ -205,4 +205,29 @@ export const defaultNavigation: FuseNavigationItem[] = [
       },
     ],
   },
+  {
+    id: 'monitoring',
+    title: 'Monitoring',
+    permissions: ['super', 'event_history_view', 'transactions_view'],
+    type: 'group',
+    icon: 'heroicons_outline:chart-bar',
+    children: [
+      {
+        id: 'server-event-history',
+        title: 'Server Event History',
+        permissions: ['super', 'event_history_view'],
+        type: 'basic',
+        icon: 'heroicons_outline:clock',
+        link: '/server-event-history',
+      },
+      {
+        id: 'transactions',
+        title: 'Transactions',
+        permissions: ['super', 'transactions_view'],
+        type: 'basic',
+        icon: 'heroicons_outline:credit-card',
+        link: '/transactions',
+      },
+    ],
+  },
 ]

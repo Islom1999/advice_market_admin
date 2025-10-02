@@ -1,8 +1,8 @@
-import { Component, inject } from '@angular/core'
-import { MatDialog } from '@angular/material/dialog'
+﻿import { Component, inject } from '@angular/core'
+import { ActivatedRoute, Router } from '@angular/router'
 import { MaterialGridComponent, GridServiceMaterial, IColumn } from 'app/shared'
 import { IClientUser } from './common/client-user.model'
-import { ClientUserService, ClientUserGridService } from './common/client-user.service'
+import { ClientUserGridService } from './common/client-user.service'
 
 @Component({
   selector: 'app-client-user',
@@ -17,52 +17,44 @@ import { ClientUserService, ClientUserGridService } from './common/client-user.s
   ],
 })
 export class ClientUserComponent {
-  private $service = inject(ClientUserService)
   private $serviceGrid = inject(ClientUserGridService)
-  private dialog = inject(MatDialog)
+  private router = inject(Router)
+  private route = inject(ActivatedRoute)
 
   columns: IColumn[] = [
     {
       field: 'fullname',
-      header: 'fullname',
+      header: 'F.I.Sh',
     },
     {
       field: 'phone',
-      header: 'phone',
+      header: 'Telefon',
     },
     {
       field: 'email',
-      header: 'email',
+      header: 'Email',
     },
     {
       field: 'role',
-      header: 'role',
+      header: 'Rol',
+    },
+    {
+      field: 'moderation_type',
+      header: 'Moderatsiya',
+    },
+    {
+      field: 'balance',
+      header: 'Balans',
     },
   ]
 
-  onClickAdd(event: any) {
-    // this.dialog
-    //   .open(ClientUserFormComponent, {
-    //     data: {},
-    //   })
-    //   .afterClosed()
-    //   .subscribe((res) => {
-    //     if (res) {
-    //       this.$serviceGrid.onLoadPage(this.$serviceGrid.pageEvent)
-    //     }
-    //   })
+  onClickAdd(event: unknown) {
+    // Add flow is not required in this view yet
   }
 
   onRowSelect(event: IClientUser) {
-    // this.dialog
-    //   .open(ClientUserFormComponent, {
-    //     data: { ClientUser: event },
-    //   })
-    //   .afterClosed()
-    //   .subscribe((res) => {
-    //     if (res) {
-    //       this.$serviceGrid.onLoadPage(this.$serviceGrid.pageEvent)
-    //     }
-    //   })
+    if (event?.id) {
+      this.router.navigate([event.id], { relativeTo: this.route })
+    }
   }
 }

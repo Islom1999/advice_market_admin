@@ -1,0 +1,300 @@
+<app-wrapper-basic [title]="user()?.fullname ?? 'Foydalanuvchi ma\'lumotlari'">
+  <div body>
+    <div class="flex items-center gap-3 mb-4">
+      <button mat-button color="primary" (click)="navigateBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Orqaga
+      </button>
+      @if (user(); as userData) {
+        <span class="text-xs text-gray-500">ID: {{ userData.id }}</span>
+      }
+    </div>
+
+    @if (isLoading()) {
+      <div class="flex justify-center py-16">
+        <mat-spinner diameter="48"></mat-spinner>
+      </div>
+    } @else {
+      @if (user(); as userData) {
+        <div class="grid gap-6 mb-8 xl:grid-cols-[2fr_1fr]">
+          <mat-card>
+            <mat-card-header>
+              <mat-card-title>Umumiy ma'lumot</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="grid gap-4 md:grid-cols-2">
+                <div>
+                  <p class="text-xs uppercase tracking-wide text-gray-500">F.I.Sh</p>
+                  <p class="text-base font-medium">{{ userData.fullname || '-' }}</p>
+                </div>
+                <div>
+                  <p class="text-xs uppercase tracking-wide text-gray-500">Telefon</p>
+                  <p class="text-base font-medium">{{ userData.phone || '-' }}</p>
+                </div>
+                <div>
+                  <p class="text-xs uppercase tracking-wide text-gray-500">Rol</p>
+                  <p class="text-base font-medium">{{ getRoleLabel(userData.role) }}</p>
+                </div>
+                <div>
+                  <p class="text-xs uppercase tracking-wide text-gray-500">Moderatsiya</p>
+                  <p class="text-base font-medium">{{ getModerationLabel(userData.moderation_type) }}</p>
+                </div>
+              </div>
+
+              <h3 class="text-base font-semibold mt-6 mb-3">Ma'lumotlarni yangilash</h3>
+              <form
+                class="grid gap-4 md:grid-cols-2"
+                [formGroup]="profileForm"
+                (ngSubmit)="submitProfile()"
+              >
+                <mat-form-field appearance="outline">
+                  <mat-label>Telefon</mat-label>
+                  <input matInput type="tel" formControlName="phone" placeholder="99 123 45 67" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Email</mat-label>
+                  <input matInput type="email" formControlName="email" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>PINFL</mat-label>
+                  <input matInput formControlName="pinfl" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Moderatsiya holati</mat-label>
+                  <mat-select formControlName="moderation_type">
+                    <mat-option [value]="null">Tanlanmagan</mat-option>
+                    @for (item of moderationOptions; track item.value) {
+                      <mat-option [value]="item.value">{{ item.label }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Rol</mat-label>
+                  <mat-select formControlName="role">
+                    <mat-option [value]="null">Tanlanmagan</mat-option>
+                    @for (item of roleOptions; track item.value) {
+                      <mat-option [value]="item.value">{{ item.label }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+
+                <div class="md:col-span-2 flex justify-end gap-3">
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    type="submit"
+                    [disabled]="profileForm.invalid || (profileForm.pristine && !isSaving()) || isSaving()"
+                  >
+                    @if (isSaving()) {
+                      <mat-spinner diameter="18"></mat-spinner>
+                    } @else {
+                      <mat-icon>save</mat-icon>
+                    }
+                    Saqlash
+                  </button>
+                </div>
+              </form>
+            </mat-card-content>
+          </mat-card>
+
+          <mat-card>
+            <mat-card-header>
+              <mat-card-title>Balans</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="flex flex-col gap-3">
+                <div>
+                  <p class="text-xs uppercase tracking-wide text-gray-500">Joriy balans</p>
+                  <p class="text-2xl font-semibold">
+                    {{ userData.balance ?? 0 | number:'1.0-0' }} so'm
+                  </p>
+                </div>
+
+                <form class="flex flex-col gap-3" [formGroup]="balanceForm" (ngSubmit)="submitBalance()">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Qo'shiladigan summa</mat-label>
+                    <input matInput type="number" min="1" formControlName="balance" />
+                  </mat-form-field>
+                  <button
+                    mat-stroked-button
+                    color="primary"
+                    type="submit"
+                    [disabled]="balanceForm.invalid || isAddingBalance()"
+                  >
+                    @if (isAddingBalance()) {
+                      <mat-spinner diameter="18"></mat-spinner>
+                    } @else {
+                      <mat-icon>add</mat-icon>
+                    }
+                    Balansni to'ldirish
+                  </button>
+                </form>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>Xizmatlar va hujjatlar</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <mat-tab-group>
+              <mat-tab label="Xizmatlar">
+                @if (services().length) {
+                  <div class="overflow-auto">
+                    <table mat-table [dataSource]="services()" class="mat-elevation-z1 w-full min-w-[520px]">
+                      <ng-container matColumnDef="service">
+                        <th mat-header-cell *matHeaderCellDef>Xizmat</th>
+                        <td mat-cell *matCellDef="let item">
+                          {{ item.sp_advice_service?.name_uz || item.sp_advice_service?.name_ru || '-' }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="category">
+                        <th mat-header-cell *matHeaderCellDef>Kategoriya</th>
+                        <td mat-cell *matCellDef="let item">
+                          {{ item.sp_advice_category?.name_uz || item.sp_advice_category?.name_ru || '-' }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="price">
+                        <th mat-header-cell *matHeaderCellDef>Narx oralig'i</th>
+                        <td mat-cell *matCellDef="let item">
+                          {{ item.price_from | number:'1.0-0' }} - {{ item.price_to | number:'1.0-0' }} so'm
+                        </td>
+                      </ng-container>
+
+                      <tr mat-header-row *matHeaderRowDef="serviceDisplayedColumns"></tr>
+                      <tr mat-row *matRowDef="let row; columns: serviceDisplayedColumns"></tr>
+                    </table>
+                  </div>
+                } @else {
+                  <p class="py-6 text-sm text-gray-500">Xizmatlar topilmadi.</p>
+                }
+              </mat-tab>
+
+              <mat-tab label="Yuklangan hujjatlar">
+                @if (uploadedDocuments().length) {
+                  <div class="grid gap-3 md:grid-cols-2">
+                    @for (doc of uploadedDocuments(); track trackById) {
+                      <div class="border rounded-lg p-4 bg-gray-50">
+                        <h4 class="font-semibold text-base mb-1">{{ doc.title }}</h4>
+                        <p class="text-sm text-gray-600 mb-2">{{ doc.description }}</p>
+                        <p class="text-xs text-gray-500 break-all">Fayl ID: {{ doc.file_id }}</p>
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <p class="py-6 text-sm text-gray-500">Hujjatlar topilmadi.</p>
+                }
+              </mat-tab>
+
+              <mat-tab label="Generatsiya qilingan hujjatlar">
+                @if (generatedDocuments().length) {
+                  <div class="grid gap-3 md:grid-cols-2">
+                    @for (doc of generatedDocuments(); track trackById) {
+                      <div class="border rounded-lg p-4 bg-gray-50">
+                        <h4 class="font-semibold text-base mb-1">
+                          {{ doc.sp_document?.title_uz || doc.sp_document?.title_ru || 'Hujjat' }}
+                        </h4>
+                        <p class="text-sm text-gray-600 mb-1">Fayl turi: {{ doc.file_type }}</p>
+                        <p class="text-xs text-gray-500 break-all">Fayl ID: {{ doc.file_id }}</p>
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <p class="py-6 text-sm text-gray-500">Generatsiya qilingan hujjatlar mavjud emas.</p>
+                }
+              </mat-tab>
+
+              <mat-tab label="Buyurtmalar">
+                @if (ordersLoading()) {
+                  <div class="flex justify-center py-6">
+                    <mat-spinner diameter="32"></mat-spinner>
+                  </div>
+                } @else if (orders().length) {
+                  <div class="overflow-auto">
+                    <table mat-table [dataSource]="orders()" class="mat-elevation-z1 w-full min-w-[640px]">
+                      <ng-container matColumnDef="order_type">
+                        <th mat-header-cell *matHeaderCellDef>Buyurtma turi</th>
+                        <td mat-cell *matCellDef="let order">
+                          {{ getOrderTypeLabel(order.order_type) }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="price">
+                        <th mat-header-cell *matHeaderCellDef>Summasi</th>
+                        <td mat-cell *matCellDef="let order">
+                          {{ order.price | number:'1.0-0' }} so'm
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="document">
+                        <th mat-header-cell *matHeaderCellDef>Hujjat</th>
+                        <td mat-cell *matCellDef="let order">
+                          @if (order.sp_document_id) {
+                            <span>Doc ID: {{ order.sp_document_id }}</span>
+                          } @else if (order.client_generate_document_id) {
+                            <span>Generated ID: {{ order.client_generate_document_id }}</span>
+                          } @else {
+                            <span>-</span>
+                          }
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="premium">
+                        <th mat-header-cell *matHeaderCellDef>Premium</th>
+                        <td mat-cell *matCellDef="let order">
+                          {{ order.sp_premium_plan_id || '-' }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="created_at">
+                        <th mat-header-cell *matHeaderCellDef>Sana</th>
+                        <td mat-cell *matCellDef="let order">
+                          {{ order.created_at | date:'dd.MM.yyyy HH:mm' }}
+                        </td>
+                      </ng-container>
+
+                      <tr mat-header-row *matHeaderRowDef="ordersDisplayedColumns"></tr>
+                      <tr mat-row *matRowDef="let row; columns: ordersDisplayedColumns"></tr>
+                    </table>
+                  </div>
+
+                  <mat-paginator
+                    class="mt-4"
+                    [length]="ordersTotal()"
+                    [pageIndex]="ordersPageIndex()"
+                    [pageSize]="ordersPageSize()"
+                    [pageSizeOptions]="[5, 10, 20]"
+                    showFirstLastButtons
+                    (page)="onOrdersPageChange($event)"
+                  ></mat-paginator>
+                } @else {
+                  <p class="py-6 text-sm text-gray-500">Buyurtmalar topilmadi.</p>
+                }
+              </mat-tab>
+
+              <mat-tab label="Server tarix">
+                <p class="py-6 text-sm text-gray-500">Server voqealar tarixi bo'limi tayyorlanmoqda.</p>
+              </mat-tab>
+
+              <mat-tab label="Tranzaksiyalar">
+                <p class="py-6 text-sm text-gray-500">Tranzaksiyalar bo'limi tayyorlanmoqda.</p>
+              </mat-tab>
+            </mat-tab-group>
+          </mat-card-content>
+        </mat-card>
+      } @else {
+        <div class="py-16 text-center text-gray-500">
+          Foydalanuvchi ma'lumotlari topilmadi.
+        </div>
+      }
+    }
+  </div>
+</app-wrapper-basic>
