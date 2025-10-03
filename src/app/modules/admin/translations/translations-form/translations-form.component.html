@@ -59,7 +59,7 @@
     <div class="flex justify-between">
       <div class="item">
         <button
-          *hasPermission="['super', 'translation_update']"
+          *hasPermissions="['super', 'translation_update']"
           mat-raised-button
           color="primary"
           type="submit"
@@ -72,7 +72,7 @@
       <div class="item">
         @if (data?.Translations) {
           <button
-            *hasPermission="['super', 'translation_delete']"
+            *hasPermissions="['super', 'translation_delete']"
             mat-button
             type="button"
             color="warn"
