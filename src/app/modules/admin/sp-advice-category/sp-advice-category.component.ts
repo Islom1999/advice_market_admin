@@ -32,14 +32,17 @@ export class SpAdviceCategoryComponent {
     {
       field: 'name_uz',
       header: 'Name (Uz)',
+      is_filter: true,
     },
     {
       field: 'name_kr',
       header: 'Name (Kr)',
+      is_filter: true,
     },
     {
       field: 'name_ru',
       header: 'Name (Ru)',
+      is_filter: true,
     },
   ]
 

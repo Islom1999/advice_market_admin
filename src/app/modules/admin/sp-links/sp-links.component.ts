@@ -29,22 +29,27 @@ export class SpLinksComponent {
     {
       field: 'name_uz',
       header: 'Name (Uz)',
+      is_filter: true,
     },
     {
       field: 'name_kr',
       header: 'Name (Kr)',
+      is_filter: true,
     },
     {
       field: 'name_ru',
       header: 'Name (Ru)',
+      is_filter: true,
     },
     {
       field: 'link',
       header: 'Link',
+      is_filter: true,
     },
     {
       field: 'file_image_id',
       header: 'Image ID',
+      is_filter: true,
     },
   ]
 

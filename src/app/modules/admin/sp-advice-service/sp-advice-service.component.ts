@@ -32,30 +32,22 @@ export class SpAdviceServiceComponent {
     {
       field: 'name_uz',
       header: 'Name (Uz)',
+      is_filter: true,
     },
     {
       field: 'name_ru',
       header: 'Name (Ru)',
+      is_filter: true,
     },
     {
       field: 'name_kr',
       header: 'Name (Kr)',
+      is_filter: true,
     },
     {
       field: 'description_uz',
       header: 'Description (Uz)',
-    },
-    {
-      field: 'description_ru',
-      header: 'Description (Ru)',
-    },
-    {
-      field: 'description_kr',
-      header: 'Description (Kr)',
-    },
-    {
-      field: 'file_image_id',
-      header: 'Image ID',
+      is_filter: true,
     },
   ]
 

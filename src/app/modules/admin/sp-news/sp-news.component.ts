@@ -29,6 +29,7 @@ export class SpNewsComponent {
     {
       field: 'title',
       header: 'Title',
+      is_filter: true,
     },
     // {
     //   field: 'description',

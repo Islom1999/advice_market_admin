@@ -5,6 +5,7 @@ import {
   ServerEventHistoryGridService,
   ServerEventHistoryService,
 } from './common/server-event-history.service'
+import { HistoryType, HistoryTypeLabel } from 'app/shared/enums/history-type.enum'
 
 @Component({
   selector: 'app-server-event-history',
@@ -21,10 +22,18 @@ import {
   ],
 })
 export class ServerEventHistoryComponent {
+  HistoryTypeLabels = HistoryTypeLabel
+  historyType: { label: string; value: HistoryType }[] = Object.entries(HistoryType).map(
+    ([key, value]) => ({ label: this.HistoryTypeLabels[key], value }),
+  )
+
   columns: IColumn[] = [
     {
       field: 'history_type_label',
       header: 'History Type',
+      // is_filter: true,
+      // filterType: 'select',
+      // filterOptions: this.historyType,
     },
     {
       field: 'key',
@@ -37,6 +46,7 @@ export class ServerEventHistoryComponent {
     {
       field: 'user_id',
       header: 'User ID',
+      is_filter: true,
     },
     {
       field: 'created_at',

@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core'
 import { MatDialog } from '@angular/material/dialog'
 import { MaterialGridComponent, GridServiceMaterial, IColumn } from 'app/shared'
-import { IClientOffer } from './common/client-offer.model'
+import { IClientOffer, OfferStatus } from './common/client-offer.model'
 import { ClientOfferGridService, ClientOfferService } from './common/client-offer.service'
 
 @Component({
@@ -21,22 +21,32 @@ export class ClientOfferComponent {
   private $serviceGrid = inject(ClientOfferGridService)
   private dialog = inject(MatDialog)
 
+  offerStatus: { label: string; value: OfferStatus }[] = Object.entries(OfferStatus).map(
+    ([key, value]) => ({ label: key, value }),
+  )
+
   columns: IColumn[] = [
     {
       field: 'phone',
       header: 'phone',
+      is_filter: true,
     },
     {
       field: 'title',
       header: 'title',
+      is_filter: true,
     },
     {
       field: 'offer_status',
       header: 'offer_status',
+      is_filter: true,
+      filterType: 'select',
+      filterOptions: this.offerStatus,
     },
     {
       field: 'description',
       header: 'description',
+      is_filter: true,
     },
   ]
 
