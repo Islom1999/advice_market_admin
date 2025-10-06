@@ -15,6 +15,7 @@ export interface ISpDocument extends IBaseModel {
   sp_document_category_id: string
   content: string
   file_type: FileType
+  price: number
 }
 
 export interface ISpDocumentFields extends IBaseModel {

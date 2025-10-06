@@ -114,6 +114,7 @@ export class SpDocumentFormComponent {
     sp_document_category_id: [this.data?.sp_document_category_id || '', Validators.required],
     content: [this.data?.content || '', Validators.required],
     file_type: [FileType.pdf || '', Validators.required],
+    price: [this.data?.price || Validators.required],
   })
 
   columns: IColumn[] = [
