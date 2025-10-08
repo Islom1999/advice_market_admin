@@ -3,6 +3,8 @@
 /*  @ Styles from this file will override 'vendors.scss' and Fuse's base styles.
 /* ----------------------------------------------------------------------------------------------------- */
 
+@import '@syncfusion/ej2-material-theme/styles/material.css';
+
 .mat-mdc-dialog-surface {
   max-height: calc(100vh - 100px) !important;
 }

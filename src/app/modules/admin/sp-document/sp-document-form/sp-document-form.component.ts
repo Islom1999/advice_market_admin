@@ -1,9 +1,10 @@
-import {
+﻿import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  HostListener,
+  OnDestroy,
   inject,
-  Inject,
 } from '@angular/core'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
@@ -36,6 +37,21 @@ import { SpDocumentFieldFormComponent } from '../sp-document-field-form/sp-docum
 import { MatDialog } from '@angular/material/dialog'
 import { SpDocumentCategoryService } from '../../sp-document-category/common/sp-document-category.service'
 import { FileType } from 'app/shared/enums/file_type'
+import Quill from 'quill'
+import { Subject } from 'rxjs'
+import { distinctUntilChanged, takeUntil } from 'rxjs/operators'
+import {
+  HtmlEditorService,
+  ImageService,
+  LinkService,
+  PasteCleanupService,
+  QuickToolbarService,
+  RichTextEditorModule,
+  TableService,
+  ToolbarService,
+  ToolbarSettingsModel,
+  QuickToolbarSettingsModel,
+} from '@syncfusion/ej2-angular-richtexteditor'
 
 @Component({
   selector: 'app-sp-document-form',
@@ -50,6 +66,7 @@ import { FileType } from 'app/shared/enums/file_type'
     MatSelectModule,
     MatIconModule,
     QuillModule,
+    RichTextEditorModule,
     MaterialGridComponent,
     UploadFileComponent,
   ],
@@ -62,9 +79,16 @@ import { FileType } from 'app/shared/enums/file_type'
       provide: GridServiceMaterial,
       useExisting: SpDocumentFieldsGridService,
     },
+    ToolbarService,
+    LinkService,
+    ImageService,
+    HtmlEditorService,
+    TableService,
+    QuickToolbarService,
+    PasteCleanupService,
   ],
 })
-export class SpDocumentFormComponent {
+export class SpDocumentFormComponent implements OnDestroy {
   private $service = inject(SpDocumentService)
   private $spDocumentCategoryService = inject(SpDocumentCategoryService)
   private $spDocumentFieldsGridService = inject(SpDocumentFieldsGridService)
@@ -81,23 +105,189 @@ export class SpDocumentFormComponent {
   data!: ISpDocument
   uploadFiles: UploadFileData[] = []
   uploadUrl = `${this.$service.baseApi.apiBaseUrl}/admin/sp-document/upload/image`
+  isEditorFullscreen = false
+  richTextValue = ''
+  private originalBodyOverflow = ''
+  private destroy$ = new Subject<void>()
+
+  editorPlaceholder = 'Matnni shu yerga kiriting...'
 
   editorModules = {
-    toolbar: [
-      [{ font: [] }], // shrift
-      [{ size: ['small', false, 'large', 'huge'] }], // font size
-      ['bold', 'italic', 'underline', 'strike'], // bold, italic...
-      [{ color: [] }, { background: [] }], // ranglar
-      [{ script: 'sub' }, { script: 'super' }], // subscript/superscript
-      [{ header: 1 }, { header: 2 }], // H1, H2
-      [{ list: 'ordered' }, { list: 'bullet' }], // ro‘yxatlar
-      [{ indent: '-1' }, { indent: '+1' }], // indents
-      [{ align: [] }], // text align
+    toolbar: {
+      container: [
+        ['undo', 'redo'],
+        [{ font: [] }, { size: ['small', false, 'large', 'huge'] }],
+        ['bold', 'italic', 'underline', 'strike', 'blockquote', 'code-block'],
+        [{ color: [] }, { background: [] }],
+        [{ script: 'sub' }, { script: 'super' }],
+        [{ header: 1 }, { header: 2 }, { header: 3 }, { header: 4 }],
+        [{ list: 'ordered' }, { list: 'bullet' }],
+        [{ indent: '-1' }, { indent: '+1' }],
+        [{ align: [] }, { direction: 'rtl' }],
+        ['link', 'image', 'video'],
+        ['clean'],
+      ],
+      handlers: {
+        undo: () => this.undo(),
+        redo: () => this.redo(),
+      },
+    },
+    history: {
+      delay: 1000,
+      maxStack: 200,
+      userOnly: true,
+    },
+    clipboard: {
+      matchVisual: true,
+    },
+  }
+
+  richTextToolbar: ToolbarSettingsModel = {
+    items: [
+      'Undo',
+      'Redo',
+      '|',
+      'Bold',
+      'Italic',
+      'Underline',
+      'StrikeThrough',
+      '|',
+      'FontName',
+      'FontSize',
+      'FontColor',
+      'BackgroundColor',
+      '|',
+      'Formats',
+      'Alignments',
+      'OrderedList',
+      'UnorderedList',
+      '|',
+      'Outdent',
+      'Indent',
+      '|',
+      'CreateLink',
+      'Image',
+      'Table',
+      '|',
+      'ClearFormat',
+      'Print',
+      'SourceCode',
+      'FullScreen',
     ],
+  }
+
+  richTextQuickToolbar: QuickToolbarSettingsModel = {
+    image: [
+      'Replace',
+      'Align',
+      'Caption',
+      'Remove',
+      'InsertLink',
+      'OpenImageLink',
+      '-',
+      'EditImageLink',
+      'RemoveImageLink',
+      'Display',
+      'AltText',
+      'Dimension',
+    ],
+    link: ['Open', 'Edit', 'UnLink'],
+    table: ['TableHeader', 'TableRows', 'TableColumns', 'BackgroundColor', 'RemoveTable'],
+    text: ['Cut', 'Copy', 'Paste'],
+  }
+
+  private quillInstance?: Quill
+
+  onEditorCreated(quill: Quill) {
+    this.quillInstance = quill
+  }
+
+  private undo() {
+    this.quillInstance?.history.undo()
+  }
+
+  private redo() {
+    this.quillInstance?.history.redo()
+  }
+
+  onRichTextChange(value: string) {
+    const control = this.form.get('content')
+    if (!control) {
+      return
+    }
+
+    const safeValue = value ?? ''
+    this.richTextValue = safeValue
+    if (control.value !== safeValue) {
+      control.setValue(safeValue)
+      control.markAsDirty()
+    }
+    this.cdr.markForCheck()
+  }
+
+  onRichTextBlur() {
+    const control = this.form.get('content')
+    if (!control) {
+      return
+    }
+
+    control.markAsTouched()
+    this.cdr.markForCheck()
+  }
+
+  toggleEditorFullscreen() {
+    if (this.isEditorFullscreen) {
+      this.exitEditorFullscreen()
+    } else {
+      this.enterEditorFullscreen()
+    }
+  }
+
+  @HostListener('window:keydown.escape')
+  onEscape() {
+    if (this.isEditorFullscreen) {
+      this.exitEditorFullscreen()
+    }
+  }
+
+  private enterEditorFullscreen() {
+    this.isEditorFullscreen = true
+    this.setBodyScrollState(true)
+    this.cdr.markForCheck()
+  }
+
+  private exitEditorFullscreen() {
+    this.isEditorFullscreen = false
+    this.setBodyScrollState(false)
+    this.cdr.markForCheck()
+  }
+
+  private setBodyScrollState(disabled: boolean) {
+    if (typeof document === 'undefined') {
+      return
+    }
+
+    if (disabled) {
+      this.originalBodyOverflow = document.body.style.overflow
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = this.originalBodyOverflow || ''
+      this.originalBodyOverflow = ''
+    }
   }
 
   constructor() {
     this.loadData()
+    const contentControl = this.form.get('content')
+    if (contentControl) {
+      this.richTextValue = contentControl.value ?? ''
+      contentControl.valueChanges
+        .pipe(takeUntil(this.destroy$), distinctUntilChanged())
+        .subscribe((value) => {
+          this.richTextValue = value ?? ''
+          this.cdr.markForCheck()
+        })
+    }
   }
 
   form = this.fb.group({
@@ -270,4 +460,14 @@ export class SpDocumentFormComponent {
   cancel() {
     this.router.navigate(['/sp-document'])
   }
+
+  ngOnDestroy(): void {
+    this.destroy$.next()
+    this.destroy$.complete()
+    this.isEditorFullscreen = false
+    this.setBodyScrollState(false)
+  }
 }
+
+
+

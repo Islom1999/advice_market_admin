@@ -1,3 +1,206 @@
-:host {
+﻿:host {
   display: block;
+}
+
+.editor-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.editor-shell.fullscreen {
+  position: fixed;
+  inset: 0;
+  padding: 32px;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(2px);
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.editor-shell.fullscreen .editor-header h3 {
+  color: #f9fafb;
+}
+
+.editor-shell.fullscreen .editor-header button {
+  color: #f9fafb;
+}
+
+.editor-shell.fullscreen .editor-header button:hover {
+  background-color: rgba(248, 250, 252, 0.16);
+}
+
+.editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.editor-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.editor-body {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.editor-body.fullscreen {
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.editor-panel {
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  min-height: 360px;
+  flex: 1 1 0;
+}
+
+.editor-panel h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.editor-shell.fullscreen .editor-panel {
+  min-height: calc(100vh - 240px);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+}
+
+.word-editor {
+  overflow: hidden;
+}
+
+.word-editor ::ng-deep .ql-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 1px solid #d1d5db;
+  background-color: #f3f4f6;
+}
+
+.word-editor ::ng-deep .ql-toolbar .ql-formats {
+  margin: 0 6px 6px 0;
+}
+
+.word-editor ::ng-deep .ql-toolbar button {
+  border-radius: 4px;
+  padding: 6px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.word-editor ::ng-deep .ql-toolbar button:hover,
+.word-editor ::ng-deep .ql-toolbar button.ql-active {
+  background-color: #e5e7eb;
+  color: #111827;
+}
+
+.word-editor ::ng-deep .ql-toolbar button.ql-undo::after {
+  content: 'Undo';
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.word-editor ::ng-deep .ql-toolbar button.ql-redo::after {
+  content: 'Redo';
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.word-editor ::ng-deep .ql-container {
+  border: 0;
+  min-height: 320px;
+  flex: 1;
+  font-family: 'Segoe UI', 'Roboto', sans-serif;
+}
+
+.word-editor ::ng-deep .ql-editor {
+  min-height: 320px;
+  padding: 18px 22px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #111827;
+}
+
+.editor-shell.fullscreen .word-editor ::ng-deep .ql-container,
+.editor-shell.fullscreen .word-editor ::ng-deep .ql-editor {
+  min-height: calc(100vh - 320px);
+  height: calc(100vh - 320px);
+}
+
+.word-editor ::ng-deep .ql-editor p {
+  margin: 0 0 12px;
+}
+
+.word-editor ::ng-deep .ql-editor h1,
+.word-editor ::ng-deep .ql-editor h2,
+.word-editor ::ng-deep .ql-editor h3,
+.word-editor ::ng-deep .ql-editor h4,
+.word-editor ::ng-deep .ql-editor h5,
+.word-editor ::ng-deep .ql-editor h6 {
+  margin: 18px 0 12px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.syncfusion-editor {
+  overflow: hidden;
+}
+
+.syncfusion-editor ::ng-deep .e-richtexteditor {
+  min-height: 320px;
+  border: 0;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.syncfusion-editor ::ng-deep .e-toolbar-wrapper {
+  border: 0;
+}
+
+.syncfusion-editor ::ng-deep .e-rte-toolbar {
+  border-bottom: 1px solid #d1d5db;
+  padding: 8px 12px;
+}
+
+.syncfusion-editor ::ng-deep .e-rte-content {
+  flex: 1;
+  padding: 18px 22px;
+  min-height: 280px;
+  font-family: 'Segoe UI', 'Roboto', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #111827;
+}
+
+.syncfusion-editor ::ng-deep .e-rte-content .e-content {
+  min-height: 100%;
+}
+
+.editor-shell.fullscreen .syncfusion-editor ::ng-deep .e-richtexteditor {
+  min-height: calc(100vh - 260px);
+}
+
+.editor-shell.fullscreen .syncfusion-editor ::ng-deep .e-rte-content {
+  min-height: calc(100vh - 320px);
+  height: calc(100vh - 320px);
 }

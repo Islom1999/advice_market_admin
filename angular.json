@@ -56,9 +56,10 @@
                             "src/styles/vendors.scss",
                             "src/@fuse/styles/main.scss",
                             "src/styles/styles.scss",
-                            "src/styles/tailwind.scss",
+                        "src/styles/tailwind.scss",
                             "node_modules/quill/dist/quill.snow.css",
-                            "node_modules/quill/dist/quill.bubble.css"
+                            "node_modules/quill/dist/quill.bubble.css",
+                            "@syncfusion/ej2-material-theme/styles/material.css"
                         ],
                         "scripts": [],
                         "browser": "src/main.ts"
