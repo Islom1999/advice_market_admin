@@ -43,6 +43,7 @@ import { distinctUntilChanged, takeUntil } from 'rxjs/operators'
 import {
   HtmlEditorService,
   ImageService,
+  ImageSettingsModel,
   LinkService,
   PasteCleanupService,
   QuickToolbarService,
@@ -55,6 +56,7 @@ import {
   InlineModeModel,
   FormatModel,
   FontFamilyModel,
+  FontSizeModel,
 } from '@syncfusion/ej2-angular-richtexteditor'
 
 @Component({
@@ -122,6 +124,28 @@ export class SpDocumentFormComponent implements OnDestroy {
   }
   public fontFamily: FontFamilyModel = {
     width: 'auto',
+    default: 'Times New Roman',
+    items: [
+      { text: 'Times New Roman', value: 'Times New Roman' },
+      { text: 'Arial', value: 'Arial, Helvetica, sans-serif' },
+      { text: 'Georgia', value: 'Georgia, serif' },
+      { text: 'Verdana', value: 'Verdana, Geneva, sans-serif' },
+      { text: 'Courier New', value: '"Courier New", Courier, monospace' },
+    ],
+  }
+  public fontSize: FontSizeModel = {
+    width: 'auto',
+    default: '12pt',
+    items: [
+      { text: '10 pt', value: '10pt' },
+      { text: '12 pt', value: '12pt' },
+      { text: '14 pt', value: '14pt' },
+      { text: '18 pt', value: '18pt' },
+      { text: '24 pt', value: '24pt' },
+    ],
+  }
+  public imageSettings: ImageSettingsModel = {
+    saveFormat: 'Base64',
   }
 
   public tools: object = {
