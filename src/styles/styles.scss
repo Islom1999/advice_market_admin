@@ -11,3 +11,7 @@
 .mat-mdc-dialog-surface::-webkit-scrollbar {
   display: none;
 }
+
+div[style*='position: fixed'][style*='background: #EEF2FF'] {
+  display: none !important;
+}

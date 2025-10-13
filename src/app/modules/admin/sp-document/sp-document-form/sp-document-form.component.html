@@ -20,38 +20,22 @@
               <div class="editor-shell" [class.fullscreen]="isEditorFullscreen">
                 <div class="editor-header">
                   <h3>Content</h3>
-                  <button
-                    mat-icon-button
-                    type="button"
-                    (click)="toggleEditorFullscreen()"
-                    [attr.aria-label]="
-                      isEditorFullscreen ? 'Exit full screen' : 'Enter full screen'
-                    "
-                  >
-                    <mat-icon>{{ isEditorFullscreen ? 'fullscreen_exit' : 'fullscreen' }}</mat-icon>
-                  </button>
                 </div>
-                <div class="editor-body flex flex-col" [class.fullscreen]="isEditorFullscreen">
-                  <div class="editor-panel word-editor">
-                    <h4>Quill Editor</h4>
-                    <quill-editor
-                      formControlName="content"
-                      [modules]="editorModules"
-                      [placeholder]="editorPlaceholder"
-                      (onEditorCreated)="onEditorCreated($event)"
-                      theme="snow"
-                    ></quill-editor>
-                  </div>
+                <div class="editor-body flex flex-col">
                   <div class="editor-panel syncfusion-editor">
                     <h4>Syncfusion Editor</h4>
                     <ejs-richtexteditor
+                      #inlineEditor
                       [(value)]="richTextValue"
                       (valueChange)="onRichTextChange($event)"
                       (blur)="onRichTextBlur()"
-                      [toolbarSettings]="richTextToolbar"
-                      [quickToolbarSettings]="richTextQuickToolbar"
+                      [toolbarSettings]="tools"
                       [placeholder]="editorPlaceholder"
                       [enableResize]="true"
+                      [enableHtmlSanitizer]="true"
+                      [format]="format"
+                      [fontFamily]="fontFamily"
+                      [inlineMode]="inlineMode"
                     ></ejs-richtexteditor>
                   </div>
                 </div>

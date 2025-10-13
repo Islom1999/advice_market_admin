@@ -51,6 +51,10 @@ import {
   ToolbarService,
   ToolbarSettingsModel,
   QuickToolbarSettingsModel,
+  RichTextEditorAllModule,
+  InlineModeModel,
+  FormatModel,
+  FontFamilyModel,
 } from '@syncfusion/ej2-angular-richtexteditor'
 
 @Component({
@@ -69,6 +73,7 @@ import {
     RichTextEditorModule,
     MaterialGridComponent,
     UploadFileComponent,
+    RichTextEditorAllModule,
   ],
   templateUrl: './sp-document-form.component.html',
   styleUrl: './sp-document-form.component.scss',
@@ -111,38 +116,15 @@ export class SpDocumentFormComponent implements OnDestroy {
   private destroy$ = new Subject<void>()
 
   editorPlaceholder = 'Matnni shu yerga kiriting...'
-
-  editorModules = {
-    toolbar: {
-      container: [
-        ['undo', 'redo'],
-        [{ font: [] }, { size: ['small', false, 'large', 'huge'] }],
-        ['bold', 'italic', 'underline', 'strike', 'blockquote', 'code-block'],
-        [{ color: [] }, { background: [] }],
-        [{ script: 'sub' }, { script: 'super' }],
-        [{ header: 1 }, { header: 2 }, { header: 3 }, { header: 4 }],
-        [{ list: 'ordered' }, { list: 'bullet' }],
-        [{ indent: '-1' }, { indent: '+1' }],
-        [{ align: [] }, { direction: 'rtl' }],
-        ['link', 'image', 'video'],
-        ['clean'],
-      ],
-      handlers: {
-        undo: () => this.undo(),
-        redo: () => this.redo(),
-      },
-    },
-    history: {
-      delay: 1000,
-      maxStack: 200,
-      userOnly: true,
-    },
-    clipboard: {
-      matchVisual: true,
-    },
+  public inlineMode: InlineModeModel = { enable: false, onSelection: true }
+  public format: FormatModel = {
+    width: 'auto',
+  }
+  public fontFamily: FontFamilyModel = {
+    width: 'auto',
   }
 
-  richTextToolbar: ToolbarSettingsModel = {
+  public tools: object = {
     items: [
       'Undo',
       'Redo',
@@ -157,57 +139,30 @@ export class SpDocumentFormComponent implements OnDestroy {
       'FontColor',
       'BackgroundColor',
       '|',
-      'Formats',
+      'SubScript',
+      'SuperScript',
+      '|',
+      'LowerCase',
+      'UpperCase',
+      '|',
+      // 'Formats',
       'Alignments',
+      '|',
       'OrderedList',
       'UnorderedList',
       '|',
-      'Outdent',
       'Indent',
+      'Outdent',
       '|',
       'CreateLink',
       'Image',
-      'Table',
       '|',
       'ClearFormat',
       'Print',
       'SourceCode',
+      '|',
       'FullScreen',
     ],
-  }
-
-  richTextQuickToolbar: QuickToolbarSettingsModel = {
-    image: [
-      'Replace',
-      'Align',
-      'Caption',
-      'Remove',
-      'InsertLink',
-      'OpenImageLink',
-      '-',
-      'EditImageLink',
-      'RemoveImageLink',
-      'Display',
-      'AltText',
-      'Dimension',
-    ],
-    link: ['Open', 'Edit', 'UnLink'],
-    table: ['TableHeader', 'TableRows', 'TableColumns', 'BackgroundColor', 'RemoveTable'],
-    text: ['Cut', 'Copy', 'Paste'],
-  }
-
-  private quillInstance?: Quill
-
-  onEditorCreated(quill: Quill) {
-    this.quillInstance = quill
-  }
-
-  private undo() {
-    this.quillInstance?.history.undo()
-  }
-
-  private redo() {
-    this.quillInstance?.history.redo()
   }
 
   onRichTextChange(value: string) {
@@ -468,6 +423,3 @@ export class SpDocumentFormComponent implements OnDestroy {
     this.setBodyScrollState(false)
   }
 }
-
-
-
