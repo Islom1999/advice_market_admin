@@ -59,16 +59,20 @@ export const appConfig: ApplicationConfig = {
       config: {
         availableLangs: [
           {
-            id: 'en',
-            label: 'English',
+            id: 'uz',
+            label: "O'zbekcha",
           },
           {
-            id: 'tr',
-            label: 'Turkish',
+            id: 'ru',
+            label: 'Ruscha',
+          },
+          {
+            id: 'kr',
+            label: 'Krilcha',
           },
         ],
-        defaultLang: 'en',
-        fallbackLang: 'en',
+        defaultLang: 'uz',
+        fallbackLang: 'uz',
         reRenderOnLangChange: true,
         prodMode: true,
       },

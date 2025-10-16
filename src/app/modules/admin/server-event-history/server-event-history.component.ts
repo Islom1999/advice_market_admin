@@ -6,10 +6,13 @@ import {
   ServerEventHistoryService,
 } from './common/server-event-history.service'
 import { HistoryType, HistoryTypeLabel } from 'app/shared/enums/history-type.enum'
+import { TranslocoPipe } from '@ngneat/transloco'
+import { JsonPipe } from '@angular/common'
+import { JsonToObjPipe } from './common/json-to-obj.pipe'
 
 @Component({
   selector: 'app-server-event-history',
-  imports: [MaterialGridComponent],
+  imports: [MaterialGridComponent, TranslocoPipe, JsonToObjPipe],
   templateUrl: './server-event-history.component.html',
   styleUrl: './server-event-history.component.scss',
   providers: [
@@ -27,6 +30,8 @@ export class ServerEventHistoryComponent {
     ([key, value]) => ({ label: this.HistoryTypeLabels[key], value }),
   )
 
+  value = { price: 100000, user_id: '55ac68ca-2244-4083-b423-299ed440f258', fullname: '' }
+
   columns: IColumn[] = [
     {
       field: 'history_type_label',
@@ -42,6 +47,7 @@ export class ServerEventHistoryComponent {
     {
       field: 'value',
       header: 'Value',
+      template: 'custom',
     },
     {
       field: 'user_id',

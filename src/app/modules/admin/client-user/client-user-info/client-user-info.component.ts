@@ -8,15 +8,8 @@
 } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { ActivatedRoute, Router } from '@angular/router'
-import {
-  FormBuilder,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms'
-import {
-  MatSnackBar,
-  MatSnackBarModule,
-} from '@angular/material/snack-bar'
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar'
 import { MatButtonModule } from '@angular/material/button'
 import { MatIconModule } from '@angular/material/icon'
 import { MatCardModule } from '@angular/material/card'
@@ -25,10 +18,7 @@ import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatInputModule } from '@angular/material/input'
 import { MatSelectModule } from '@angular/material/select'
 import { MatTableModule } from '@angular/material/table'
-import {
-  MatPaginatorModule,
-  PageEvent,
-} from '@angular/material/paginator'
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator'
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { WrapperBasicComponent } from 'app/shared'
@@ -42,15 +32,9 @@ import {
   IClientUserUpdateDto,
 } from '../common/client-user.model'
 import { ClientUserService } from '../common/client-user.service'
-import {
-  ModerationType,
-  ModerationTypeLabel,
-} from 'app/shared/enums/moderation-type.enum'
+import { ModerationType, ModerationTypeLabel } from 'app/shared/enums/moderation-type.enum'
 import { UserRole, UserRoleLabel } from 'app/shared/enums/user-role.enum'
-import {
-  OrderType,
-  OrderTypeLabel,
-} from 'app/shared/enums/order-type.enum'
+import { OrderType, OrderTypeLabel } from 'app/shared/enums/order-type.enum'
 import { ServerEventHistoryService } from 'app/modules/admin/server-event-history/common/server-event-history.service'
 import { IServerEventHistory } from 'app/modules/admin/server-event-history/common/server-event-history.model'
 import { HistoryTypeLabel } from 'app/shared/enums/history-type.enum'
@@ -130,38 +114,27 @@ export class ClientUserInfoComponent {
   }))
 
   readonly getModerationLabel = (value: ModerationType | null | undefined) =>
-    value ? ModerationTypeLabel[value as ModerationType] ?? value : '-'
+    value ? (ModerationTypeLabel[value as ModerationType] ?? value) : '-'
 
   readonly getRoleLabel = (value: UserRole | null | undefined) =>
-    value ? UserRoleLabel[value as UserRole] ?? value : '-'
+    value ? (UserRoleLabel[value as UserRole] ?? value) : '-'
 
   readonly getOrderTypeLabel = (value: OrderType | string | null | undefined) =>
-    value ? OrderTypeLabel[value as OrderType] ?? value : '-'
+    value ? (OrderTypeLabel[value as OrderType] ?? value) : '-'
 
-  readonly services = computed<IClientAdviceService[]>(() =>
-    this.user()?.client_advice_service ?? [],
+  readonly services = computed<IClientAdviceService[]>(
+    () => this.user()?.client_advice_service ?? [],
   )
-  readonly uploadedDocuments = computed<IClientAdviceFile[]>(() =>
-    this.user()?.client_advice_files ?? [],
+  readonly uploadedDocuments = computed<IClientAdviceFile[]>(
+    () => this.user()?.client_advice_files ?? [],
   )
-  readonly generatedDocuments = computed<IClientGenerateDocument[]>(() =>
-    this.user()?.client_generate_documents ?? [],
+  readonly generatedDocuments = computed<IClientGenerateDocument[]>(
+    () => this.user()?.client_generate_documents ?? [],
   )
 
   readonly serviceDisplayedColumns = ['service', 'category', 'price']
-  readonly ordersDisplayedColumns = [
-    'order_type',
-    'price',
-    'document',
-    'premium',
-    'created_at',
-  ]
-  readonly historyDisplayedColumns = [
-    'history_type_label',
-    'key',
-    'value',
-    'created_at',
-  ]
+  readonly ordersDisplayedColumns = ['order_type', 'price', 'document', 'premium', 'created_at']
+  readonly historyDisplayedColumns = ['history_type_label', 'key', 'value', 'created_at']
   readonly transactionDisplayedColumns = [
     'trans_id',
     'provider_label',
@@ -171,11 +144,14 @@ export class ClientUserInfoComponent {
   ]
 
   readonly profileForm = this.fb.group({
+    fullname: [''],
     phone: [''],
     email: ['', [Validators.email]],
     pinfl: [''],
     moderation_type: [null as ModerationType | null],
     role: [null as UserRole | null],
+    experience: [''],
+    description: [''],
   })
 
   readonly balanceForm = this.fb.group({
@@ -210,14 +186,18 @@ export class ClientUserInfoComponent {
       return
     }
 
-    const { phone, email, pinfl, moderation_type, role } = this.profileForm.value
+    const { phone, email, pinfl, moderation_type, role, fullname, description, experience } =
+      this.profileForm.value
 
     const payload: IClientUserUpdateDto = {
+      fullname: fullname?.trim(),
       phone: this.toNumericOrUndefined(phone),
       email: email?.trim() || undefined,
       pinfl: pinfl?.trim() || undefined,
       moderation_type: moderation_type ?? null,
       role: role ?? null,
+      description,
+      experience,
     }
 
     this.isSaving.set(true)
@@ -226,7 +206,7 @@ export class ClientUserInfoComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.showMessage('Foydalanuvchi ma\'lumotlari yangilandi')
+          this.showMessage("Foydalanuvchi ma'lumotlari yangilandi")
           this.profileForm.markAsPristine()
           this.loadUser(this.userId()!, {
             keepLoader: true,
@@ -237,7 +217,7 @@ export class ClientUserInfoComponent {
         },
         error: (error) => {
           console.error(error)
-          this.showMessage('Ma\'lumotlarni yangilashda xatolik yuz berdi', true)
+          this.showMessage("Ma'lumotlarni yangilashda xatolik yuz berdi", true)
           this.isSaving.set(false)
         },
       })
@@ -249,11 +229,10 @@ export class ClientUserInfoComponent {
     }
 
     const rawValue = this.balanceForm.value.balance
-    const amount =
-      typeof rawValue === 'number' ? rawValue : Number(rawValue ?? 0)
+    const amount = typeof rawValue === 'number' ? rawValue : Number(rawValue ?? 0)
 
     if (!amount || Number.isNaN(amount) || amount <= 0) {
-      this.showMessage('Iltimos, balans uchun to\'g\'ri summani kiriting', true)
+      this.showMessage("Iltimos, balans uchun to'g'ri summani kiriting", true)
       return
     }
 
@@ -279,7 +258,7 @@ export class ClientUserInfoComponent {
         },
         error: (error) => {
           console.error(error)
-          this.showMessage('Balans qo\'shishda xatolik yuz berdi', true)
+          this.showMessage("Balans qo'shishda xatolik yuz berdi", true)
           this.isAddingBalance.set(false)
         },
       })
@@ -332,12 +311,9 @@ export class ClientUserInfoComponent {
             })
           }
 
-          const shouldRefreshHistories =
-            options?.refreshHistories ?? !this.historiesInitialized()
+          const shouldRefreshHistories = options?.refreshHistories ?? !this.historiesInitialized()
           if (shouldRefreshHistories && this.userId()) {
-            const targetPageIndex = options?.refreshHistories
-              ? 0
-              : this.historiesPageIndex()
+            const targetPageIndex = options?.refreshHistories ? 0 : this.historiesPageIndex()
             this.loadHistories({
               pageIndex: targetPageIndex,
               pageSize: this.historiesPageSize(),
@@ -347,9 +323,7 @@ export class ClientUserInfoComponent {
           const shouldRefreshTransactions =
             options?.refreshTransactions ?? !this.transactionsInitialized()
           if (shouldRefreshTransactions && this.userId()) {
-            const targetPageIndex = options?.refreshTransactions
-              ? 0
-              : this.transactionsPageIndex()
+            const targetPageIndex = options?.refreshTransactions ? 0 : this.transactionsPageIndex()
             this.loadTransactions({
               pageIndex: targetPageIndex,
               pageSize: this.transactionsPageSize(),
@@ -358,7 +332,7 @@ export class ClientUserInfoComponent {
         },
         error: (error) => {
           console.error(error)
-          this.showMessage('Foydalanuvchi ma\'lumotlarini yuklab bo\'lmadi', true)
+          this.showMessage("Foydalanuvchi ma'lumotlarini yuklab bo'lmadi", true)
           this.isLoading.set(false)
           this.isSaving.set(false)
           this.isAddingBalance.set(false)
@@ -420,8 +394,7 @@ export class ClientUserInfoComponent {
           this.histories.set(
             (response.data ?? []).map((item) => ({
               ...item,
-              history_type_label:
-                HistoryTypeLabel[item.history_type] ?? item.history_type,
+              history_type_label: HistoryTypeLabel[item.history_type] ?? item.history_type,
               value:
                 item?.value && typeof item.value === 'object'
                   ? JSON.stringify(item.value)

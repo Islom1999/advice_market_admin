@@ -1,6 +1,7 @@
 ﻿import {
   AfterViewInit,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   EventEmitter,
@@ -11,6 +12,7 @@
   SimpleChanges,
   TemplateRef,
   ViewChild,
+  computed,
   effect,
   inject,
 } from '@angular/core'
@@ -64,6 +66,7 @@ import { TranslocoPipe } from '@ngneat/transloco'
 export class MaterialGridComponent<T> implements AfterViewInit, OnChanges, OnDestroy {
   @Input() titleTemplate?: TemplateRef<any>
   @Input() templateFilters?: TemplateRef<any>
+  @Input() templateCostumFields?: TemplateRef<any>
 
   @Input() title: string | TemplateRef<any>
   @Input() columns: IColumn[] = []
@@ -84,6 +87,7 @@ export class MaterialGridComponent<T> implements AfterViewInit, OnChanges, OnDes
 
   private readonly fb = inject(FormBuilder)
   private readonly destroyRef = inject(DestroyRef)
+  private readonly cdr = inject(ChangeDetectorRef)
 
   filterForm: FormGroup = this.fb.group({})
   filterableColumns: IColumn[] = []
@@ -106,24 +110,24 @@ export class MaterialGridComponent<T> implements AfterViewInit, OnChanges, OnDes
 
   ngAfterViewInit(): void {
     if (this.paginator) {
-      this.dataSource.paginator = this.paginator;
+      this.dataSource.paginator = this.paginator
       this.paginator.page
         .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((event) => this.$data.onLoadPage(event));
+        .subscribe((event) => this.$data.onLoadPage(event))
     }
 
     if (this.sort) {
-      this.dataSource.sort = this.sort;
+      this.dataSource.sort = this.sort
       this.sort.sortChange
         .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((event) => this.$data.onLoadPage(event));
+        .subscribe((event) => this.$data.onLoadPage(event))
     }
 
     this.$data.onLoadPage({
       pageIndex: this.$data.pageEvent.pageIndex,
       pageSize: this.$data.pageEvent.pageSize,
       length: this.$data.totalRecords,
-    });
+    })
   }
 
   ngOnDestroy(): void {
@@ -213,17 +217,3 @@ export class MaterialGridComponent<T> implements AfterViewInit, OnChanges, OnDes
       .subscribe((value) => this.$data.applyFilters(value))
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

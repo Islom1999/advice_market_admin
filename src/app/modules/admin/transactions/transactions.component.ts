@@ -3,6 +3,7 @@ import { MaterialGridComponent, GridServiceMaterial, IColumn } from 'app/shared'
 import { ITransaction } from './common/transactions.model'
 import { TransactionsGridService, TransactionsService } from './common/transactions.service'
 import { PaymentProvider, PaymentProviderLabel } from 'app/shared/enums/payment-provider.enum'
+import { TransactionStatus, TransactionStatusLabel } from 'app/shared/enums/transaction-status.enum'
 
 @Component({
   selector: 'app-transactions',
@@ -22,6 +23,9 @@ export class TransactionsComponent {
   paymentProvider: { value: string; label: string }[] = Object.entries(PaymentProvider).map(
     ([key, value]) => ({ value: value, label: PaymentProviderLabel[key] }),
   )
+  transactionStatus: { value: string; label: string }[] = Object.entries(TransactionStatus).map(
+    ([key, value]) => ({ value: value, label: TransactionStatusLabel[key] }),
+  )
 
   columns: IColumn[] = [
     {
@@ -30,11 +34,11 @@ export class TransactionsComponent {
       is_filter: true,
     },
     {
-      field: 'provider_label',
+      field: 'provider',
       header: 'Provider',
-      // is_filter: true,
-      // filterType: 'select',
-      // filterOptions: this.paymentProvider,
+      is_filter: true,
+      filterType: 'select',
+      filterOptions: this.paymentProvider,
     },
     {
       field: 'amount',
@@ -42,8 +46,10 @@ export class TransactionsComponent {
       is_filter: true,
     },
     {
-      field: 'status_label',
+      field: 'status',
       header: 'Status',
+      filterType: 'select',
+      filterOptions: this.transactionStatus,
       is_filter: true,
     },
     {

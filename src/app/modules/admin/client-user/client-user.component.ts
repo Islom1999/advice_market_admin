@@ -4,6 +4,7 @@ import { MaterialGridComponent, GridServiceMaterial, IColumn } from 'app/shared'
 import { IClientUser } from './common/client-user.model'
 import { ClientUserGridService } from './common/client-user.service'
 import { ModerationType, ModerationTypeLabel } from 'app/shared/enums/moderation-type.enum'
+import { UserRole, UserRoleLabel } from 'app/shared/enums/user-role.enum'
 
 @Component({
   selector: 'app-client-user',
@@ -27,6 +28,11 @@ export class ClientUserComponent {
     ([key, value]) => ({ label: this.moderationTypeLabels[key], value }),
   )
 
+  readonly roleOptions = Object.values(UserRole).map((value) => ({
+    value,
+    label: UserRoleLabel[value],
+  }))
+
   columns: IColumn[] = [
     {
       field: 'fullname',
@@ -47,6 +53,8 @@ export class ClientUserComponent {
       field: 'role',
       header: 'Rol',
       is_filter: true,
+      filterType: 'select',
+      filterOptions: this.roleOptions,
     },
     {
       field: 'moderation_type',

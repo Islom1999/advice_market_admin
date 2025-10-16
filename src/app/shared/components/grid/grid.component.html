@@ -18,11 +18,7 @@
         >
           <mat-icon>file_download</mat-icon>
         </button>
-        <button
-          mat-icon-button
-          type="button"
-          aria-label="CSV eksport qilish"
-        >
+        <button mat-icon-button type="button" aria-label="CSV eksport qilish">
           <mat-icon>file_upload</mat-icon>
         </button>
       }
@@ -124,9 +120,15 @@
       <div class="bg-white">
         <table #dt mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
           <ng-container *ngFor="let col of columns" [matColumnDef]="col.field">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ col.header }}</th>
+            <th mat-header-cell *matHeaderCellDef>{{ col.header }}</th>
             <td mat-cell *matCellDef="let row">
-              {{ row[col.field] }}
+              @if (col.template === 'custom' && templateCostumFields) {
+                <ng-container
+                  *ngTemplateOutlet="templateCostumFields; context: { column: col, row: row }"
+                ></ng-container>
+              } @else {
+                {{ row[col.field] }}
+              }
             </td>
           </ng-container>
 
@@ -139,9 +141,10 @@
           ></tr>
         </table>
 
-        <div class="flex justify-end">
+        <div class="flex justify-between">
+          <h2 class="px-4 py-3 text-blue-600">{{ $data.totalRecords }} ta malumot topildi</h2>
           <mat-paginator
-            [length]="$data.totalRecords"
+            [length]="$data.pageEvent.length"
             [pageSize]="$data.pageEvent.pageSize"
             [pageIndex]="$data.pageEvent.pageIndex"
             [pageSizeOptions]="[5, 10, 20]"

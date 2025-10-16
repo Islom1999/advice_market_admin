@@ -117,12 +117,15 @@ export interface ISpPremiumPlanRef {
 }
 
 export interface IClientUserUpdateDto {
+  fullname?: string
   balance?: number
   phone?: number
   email?: string
   pinfl?: string
   moderation_type?: ModerationType | null
   role?: UserRole | null
+  description?: string
+  experience?: string
 }
 
 export interface IAddBalanceRequest {
