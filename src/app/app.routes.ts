@@ -144,12 +144,16 @@ export const appRoutes: Route[] = [
       },
       {
         path: 'transactions',
-        loadChildren: () =>
-          import('app/modules/admin/transactions/transactions.routes'),
+        loadChildren: () => import('app/modules/admin/transactions/transactions.routes'),
       },
       {
         path: 'client-offer',
         loadChildren: () => import('app/modules/admin/client-offer/client-offer.routes'),
+      },
+      {
+        path: 'costum-ai',
+        loadChildren: () =>
+          import('app/modules/admin/custom-ai-knowledge/custom-ai-knowledge.routes'),
       },
     ],
   },

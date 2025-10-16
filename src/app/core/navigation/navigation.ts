@@ -61,6 +61,14 @@ export const defaultNavigation: FuseNavigationItem[] = [
         icon: 'heroicons_outline:currency-dollar',
         link: '/sp-premium-plan',
       },
+      {
+        id: 'costum-ai',
+        title: 'AI Materials',
+        permissions: ['super', 'costum_ai_view'],
+        type: 'basic',
+        icon: 'book',
+        link: '/costum-ai',
+      },
     ],
   },
 
