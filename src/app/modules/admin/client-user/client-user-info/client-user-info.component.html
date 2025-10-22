@@ -173,6 +173,18 @@
           <mat-card-content>
             <mat-tab-group>
               <mat-tab label="Xizmatlar">
+                <div class="flex justify-end mb-3">
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    type="button"
+                    (click)="openAddServiceDialog()"
+                    [disabled]="isLoading()"
+                  >
+                    <mat-icon>add</mat-icon>
+                    Xizmat qo'shish
+                  </button>
+                </div>
                 @if (services().length) {
                   <div class="overflow-auto">
                     <table
@@ -210,6 +222,38 @@
                         </td>
                       </ng-container>
 
+                      <ng-container matColumnDef="actions">
+                        <th mat-header-cell *matHeaderCellDef class="text-right">Amallar</th>
+                        <td mat-cell *matCellDef="let item" class="text-right">
+                          <div class="flex justify-end gap-2">
+                            <button
+                              mat-icon-button
+                              color="primary"
+                              type="button"
+                              (click)="openEditServiceDialog(item)"
+                              [disabled]="deletingServiceId() === item.id"
+                              aria-label="Xizmatni o'zgartirish"
+                            >
+                              <mat-icon>edit</mat-icon>
+                            </button>
+                            <button
+                              mat-icon-button
+                              color="warn"
+                              type="button"
+                              (click)="removeService(item.id)"
+                              [disabled]="deletingServiceId() === item.id"
+                              aria-label="Xizmatni o'chirish"
+                            >
+                              @if (deletingServiceId() === item.id) {
+                                <mat-spinner diameter="20"></mat-spinner>
+                              } @else {
+                                <mat-icon>delete</mat-icon>
+                              }
+                            </button>
+                          </div>
+                        </td>
+                      </ng-container>
+
                       <tr mat-header-row *matHeaderRowDef="serviceDisplayedColumns"></tr>
                       <tr mat-row *matRowDef="let row; columns: serviceDisplayedColumns"></tr>
                     </table>
@@ -220,15 +264,79 @@
               </mat-tab>
 
               <mat-tab label="Yuklangan hujjatlar">
+                <div class="flex justify-end mb-3">
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    type="button"
+                    (click)="openAddDocumentDialog()"
+                    [disabled]="isLoading()"
+                  >
+                    <mat-icon>add</mat-icon>
+                    Hujjat qo'shish
+                  </button>
+                </div>
                 @if (uploadedDocuments().length) {
-                  <div class="grid gap-3 md:grid-cols-2">
-                    @for (doc of uploadedDocuments(); track trackById) {
-                      <div class="border rounded-lg p-4 bg-gray-50">
-                        <h4 class="font-semibold text-base mb-1">{{ doc.title }}</h4>
-                        <p class="text-sm text-gray-600 mb-2">{{ doc.description }}</p>
-                        <p class="text-xs text-gray-500 break-all">Fayl ID: {{ doc.file_id }}</p>
-                      </div>
-                    }
+                  <div class="overflow-auto">
+                    <table
+                      mat-table
+                      [dataSource]="uploadedDocuments()"
+                      class="mat-elevation-z1 w-full min-w-[520px]"
+                    >
+                      <ng-container matColumnDef="title">
+                        <th mat-header-cell *matHeaderCellDef>Sarlavha</th>
+                        <td mat-cell *matCellDef="let doc">{{ doc.title }}</td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="description">
+                        <th mat-header-cell *matHeaderCellDef>Tavsif</th>
+                        <td mat-cell *matCellDef="let doc">
+                          {{ doc.description || '-' }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="file">
+                        <th mat-header-cell *matHeaderCellDef>Fayl</th>
+                        <td mat-cell *matCellDef="let doc">
+                          {{ doc.file?.file_orginal_name || doc.file_id }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="actions">
+                        <th mat-header-cell *matHeaderCellDef class="text-right">Amallar</th>
+                        <td mat-cell *matCellDef="let doc" class="text-right">
+                          <div class="flex justify-end gap-2">
+                            <button
+                              mat-icon-button
+                              color="primary"
+                              type="button"
+                              (click)="openEditDocumentDialog(doc)"
+                              [disabled]="deletingDocumentId() === doc.id"
+                              aria-label="Hujjatni o'zgartirish"
+                            >
+                              <mat-icon>edit</mat-icon>
+                            </button>
+                            <button
+                              mat-icon-button
+                              color="warn"
+                              type="button"
+                              (click)="removeDocument(doc.id)"
+                              [disabled]="deletingDocumentId() === doc.id"
+                              aria-label="Hujjatni o'chirish"
+                            >
+                              @if (deletingDocumentId() === doc.id) {
+                                <mat-spinner diameter="20"></mat-spinner>
+                              } @else {
+                                <mat-icon>delete</mat-icon>
+                              }
+                            </button>
+                          </div>
+                        </td>
+                      </ng-container>
+
+                      <tr mat-header-row *matHeaderRowDef="documentDisplayedColumns"></tr>
+                      <tr mat-row *matRowDef="let row; columns: documentDisplayedColumns"></tr>
+                    </table>
                   </div>
                 } @else {
                   <p class="py-6 text-sm text-gray-500">Hujjatlar topilmadi.</p>
@@ -237,16 +345,62 @@
 
               <mat-tab label="Generatsiya qilingan hujjatlar">
                 @if (generatedDocuments().length) {
-                  <div class="grid gap-3 md:grid-cols-2">
-                    @for (doc of generatedDocuments(); track trackById) {
-                      <div class="border rounded-lg p-4 bg-gray-50">
-                        <h4 class="font-semibold text-base mb-1">
-                          {{ doc.sp_document?.title_uz || doc.sp_document?.title_ru || 'Hujjat' }}
-                        </h4>
-                        <p class="text-sm text-gray-600 mb-1">Fayl turi: {{ doc.file_type }}</p>
-                        <p class="text-xs text-gray-500 break-all">Fayl ID: {{ doc.file_id }}</p>
-                      </div>
-                    }
+                  <div class="overflow-auto">
+                    <table
+                      mat-table
+                      [dataSource]="generatedDocuments()"
+                      class="mat-elevation-z1 w-full min-w-[640px]"
+                    >
+                      <ng-container matColumnDef="title">
+                        <th mat-header-cell *matHeaderCellDef>Hujjat</th>
+                        <td mat-cell *matCellDef="let doc">
+                          {{ doc.sp_document?.name_uz || doc.sp_document?.name_uz || 'Hujjat' }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="type">
+                        <th mat-header-cell *matHeaderCellDef>Fayl turi</th>
+                        <td mat-cell *matCellDef="let doc">
+                          {{ doc.file_type || '-' }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="file">
+                        <th mat-header-cell *matHeaderCellDef>Fayl ID</th>
+                        <td mat-cell *matCellDef="let doc">
+                          {{ doc.file_id }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="updated_at">
+                        <th mat-header-cell *matHeaderCellDef>Fayl ID</th>
+                        <td mat-cell *matCellDef="let doc">
+                          {{ doc.updated_at | date: 'dd.MM.yyyy HH:mm' }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="actions">
+                        <th mat-header-cell *matHeaderCellDef class="text-right">Amallar</th>
+                        <td mat-cell *matCellDef="let doc" class="text-right">
+                          <button
+                            mat-stroked-button
+                            color="primary"
+                            type="button"
+                            (click)="openGeneratedDocument(doc)"
+                            [disabled]="!canPreviewGeneratedDocument(doc)"
+                          >
+                            <mat-icon class="mr-2">picture_as_pdf</mat-icon>
+                            Ko'rish
+                          </button>
+                        </td>
+                      </ng-container>
+
+                      <tr mat-header-row *matHeaderRowDef="generatedDocumentDisplayedColumns"></tr>
+                      <tr
+                        mat-row
+                        *matRowDef="let row; columns: generatedDocumentDisplayedColumns"
+                      ></tr>
+                    </table>
                   </div>
                 } @else {
                   <p class="py-6 text-sm text-gray-500">
@@ -328,13 +482,130 @@
               </mat-tab>
 
               <mat-tab label="Server tarix">
-                <p class="py-6 text-sm text-gray-500">
-                  Server voqealar tarixi bo'limi tayyorlanmoqda.
-                </p>
+                @if (historiesLoading()) {
+                  <div class="flex justify-center py-6">
+                    <mat-spinner diameter="32"></mat-spinner>
+                  </div>
+                } @else if (histories().length) {
+                  <div class="overflow-auto">
+                    <table
+                      mat-table
+                      [dataSource]="histories()"
+                      class="mat-elevation-z1 w-full min-w-[720px]"
+                    >
+                      <ng-container matColumnDef="history_type_label">
+                        <th mat-header-cell *matHeaderCellDef>Tarix turi</th>
+                        <td mat-cell *matCellDef="let item">
+                          {{ item.history_type_label || '-' }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="key">
+                        <th mat-header-cell *matHeaderCellDef>Kalit</th>
+                        <td mat-cell *matCellDef="let item">
+                          {{ item.key || '-' }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="value">
+                        <th mat-header-cell *matHeaderCellDef>Qiymat</th>
+                        <td mat-cell *matCellDef="let item">
+                          <span class="whitespace-pre-wrap break-words">
+                            {{ item['key'] | transloco: (item['value'] | appJsonToObj) }}
+                          </span>
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="created_at">
+                        <th mat-header-cell *matHeaderCellDef>Yaratilgan</th>
+                        <td mat-cell *matCellDef="let item">
+                          {{ item.created_at | date: 'dd.MM.yyyy HH:mm' }}
+                        </td>
+                      </ng-container>
+
+                      <tr mat-header-row *matHeaderRowDef="historyDisplayedColumns"></tr>
+                      <tr mat-row *matRowDef="let row; columns: historyDisplayedColumns"></tr>
+                    </table>
+                  </div>
+
+                  <mat-paginator
+                    class="mt-4"
+                    [length]="historiesTotal()"
+                    [pageIndex]="historiesPageIndex()"
+                    [pageSize]="historiesPageSize()"
+                    [pageSizeOptions]="[5, 10, 20]"
+                    showFirstLastButtons
+                    (page)="onHistoriesPageChange($event)"
+                  ></mat-paginator>
+                } @else {
+                  <p class="py-6 text-sm text-gray-500">Server voqealar tarixi topilmadi.</p>
+                }
               </mat-tab>
 
               <mat-tab label="Tranzaksiyalar">
-                <p class="py-6 text-sm text-gray-500">Tranzaksiyalar bo'limi tayyorlanmoqda.</p>
+                @if (transactionsLoading()) {
+                  <div class="flex justify-center py-6">
+                    <mat-spinner diameter="32"></mat-spinner>
+                  </div>
+                } @else if (transactions().length) {
+                  <div class="overflow-auto">
+                    <table
+                      mat-table
+                      [dataSource]="transactions()"
+                      class="mat-elevation-z1 w-full min-w-[720px]"
+                    >
+                      <ng-container matColumnDef="trans_id">
+                        <th mat-header-cell *matHeaderCellDef>ID</th>
+                        <td mat-cell *matCellDef="let item">
+                          {{ item.trans_id || '-' }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="provider_label">
+                        <th mat-header-cell *matHeaderCellDef>Provayder</th>
+                        <td mat-cell *matCellDef="let item">
+                          {{ item.provider_label || '-' }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="amount">
+                        <th mat-header-cell *matHeaderCellDef>Miqdor</th>
+                        <td mat-cell *matCellDef="let item">
+                          {{ item.amount | number: '1.0-0' }} so'm
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="status_label">
+                        <th mat-header-cell *matHeaderCellDef>Holat</th>
+                        <td mat-cell *matCellDef="let item">
+                          {{ item.status_label || '-' }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="created_at">
+                        <th mat-header-cell *matHeaderCellDef>Yaratilgan</th>
+                        <td mat-cell *matCellDef="let item">
+                          {{ item.created_at | date: 'dd.MM.yyyy HH:mm' }}
+                        </td>
+                      </ng-container>
+
+                      <tr mat-header-row *matHeaderRowDef="transactionDisplayedColumns"></tr>
+                      <tr mat-row *matRowDef="let row; columns: transactionDisplayedColumns"></tr>
+                    </table>
+                  </div>
+
+                  <mat-paginator
+                    class="mt-4"
+                    [length]="transactionsTotal()"
+                    [pageIndex]="transactionsPageIndex()"
+                    [pageSize]="transactionsPageSize()"
+                    [pageSizeOptions]="[5, 10, 20]"
+                    showFirstLastButtons
+                    (page)="onTransactionsPageChange($event)"
+                  ></mat-paginator>
+                } @else {
+                  <p class="py-6 text-sm text-gray-500">Tranzaksiyalar topilmadi.</p>
+                }
               </mat-tab>
             </mat-tab-group>
           </mat-card-content>

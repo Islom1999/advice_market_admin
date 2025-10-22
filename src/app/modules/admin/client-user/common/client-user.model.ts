@@ -49,12 +49,44 @@ export interface IClientAdviceService extends IBaseModel {
   sp_advice_category?: ISpAdviceCategoryRef
 }
 
+export interface IClientAdviceServiceCreate {
+  client_user_id: string
+  sp_advice_category_id: string
+  sp_advice_service_id: string
+  price_from: number
+  price_to: number
+  file_image_id?: string
+}
+
+export interface IClientAdviceServiceUpdate {
+  sp_advice_category_id?: string
+  sp_advice_service_id?: string
+  price_from?: number
+  price_to?: number
+  file_image_id?: string
+  client_user_id?: string
+}
+
 export interface IClientAdviceFile extends IBaseModel {
   title: string
   description: string
   file_id: string
   client_user_id: string
   file?: IFileInfo
+}
+
+export interface IClientAdviceFileCreate {
+  client_user_id: string
+  title: string
+  description?: string
+  file_id: string
+}
+
+export interface IClientAdviceFileUpdate {
+  client_user_id?: string
+  title?: string
+  description?: string
+  file_id?: string
 }
 
 export interface IClientGenerateDocument extends IBaseModel {

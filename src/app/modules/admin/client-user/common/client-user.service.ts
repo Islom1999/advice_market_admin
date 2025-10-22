@@ -4,6 +4,12 @@ import { Observable } from 'rxjs'
 import { IPagination } from 'app/core/services/bace.model'
 import {
   IAddBalanceRequest,
+  IClientAdviceFile,
+  IClientAdviceFileCreate,
+  IClientAdviceFileUpdate,
+  IClientAdviceService,
+  IClientAdviceServiceCreate,
+  IClientAdviceServiceUpdate,
   IClientOrder,
   IClientUser,
   IClientUserUpdateDto,
@@ -39,6 +45,30 @@ export class ClientUserService extends BaseCrudService<IClientUser> {
         },
       },
     )
+  }
+
+  createClientAdviceService(dto: IClientAdviceServiceCreate) {
+    return this.baseApi.post<IClientAdviceService>('admin/client-advice-service', dto)
+  }
+
+  updateClientAdviceService(id: string, dto: IClientAdviceServiceUpdate) {
+    return this.baseApi.put<IClientAdviceService>(`admin/client-advice-service/${id}`, dto)
+  }
+
+  deleteClientAdviceService(id: string) {
+    return this.baseApi.delete<void>(`admin/client-advice-service/${id}`)
+  }
+
+  createClientAdviceFile(dto: IClientAdviceFileCreate) {
+    return this.baseApi.post<IClientAdviceFile>('admin/client-advice-file', dto)
+  }
+
+  updateClientAdviceFile(id: string, dto: IClientAdviceFileUpdate) {
+    return this.baseApi.put<IClientAdviceFile>(`admin/client-advice-file/${id}`, dto)
+  }
+
+  deleteClientAdviceFile(id: string) {
+    return this.baseApi.delete<void>(`admin/client-advice-file/${id}`)
   }
 }
 

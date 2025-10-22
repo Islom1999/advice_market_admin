@@ -1,0 +1,61 @@
+<h2 mat-dialog-title>Taklif ma'lumotlari</h2>
+
+<mat-dialog-content>
+  @if (isLoading()) {
+    <div class="py-12 flex justify-center">
+      <mat-spinner diameter="48"></mat-spinner>
+    </div>
+  } @else if (offer()) {
+    <div class="space-y-4">
+      <div>
+        <p class="text-xs uppercase text-gray-500 mb-1">Sarlavha</p>
+        <p class="text-base font-medium">{{ offer().title || '-' }}</p>
+      </div>
+
+      <div>
+        <p class="text-xs uppercase text-gray-500 mb-1">Telefon</p>
+        <p class="text-base font-medium">{{ offer().phone }}</p>
+      </div>
+
+      <div>
+        <p class="text-xs uppercase text-gray-500 mb-1">Tavsif</p>
+        <p class="text-sm whitespace-pre-wrap">
+          {{ offer().description || '-' }}
+        </p>
+      </div>
+
+      <form [formGroup]="statusForm" class="space-y-3 pt-2">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="offer_status">
+            @for (item of statusOptions; track item.value) {
+              <mat-option [value]="item.value">{{ item.label }}</mat-option>
+            }
+          </mat-select>
+          <mat-error *ngIf="statusForm.get('offer_status')?.hasError('required')">
+            Status tanlanishi shart
+          </mat-error>
+        </mat-form-field>
+      </form>
+    </div>
+  } @else {
+    <p class="py-8 text-center text-gray-500">Taklif ma'lumotlari topilmadi.</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="close()" [disabled]="isSaving()">Yopish</button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    (click)="save()"
+    [disabled]="statusForm.invalid || isSaving() || isLoading()"
+  >
+    @if (isSaving()) {
+      <mat-spinner diameter="20"></mat-spinner>
+    } @else {
+      Saqlash
+    }
+  </button>
+</mat-dialog-actions>

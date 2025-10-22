@@ -1,4 +1,4 @@
-﻿import { Component } from '@angular/core'
+import { Component, inject } from '@angular/core'
 import { MaterialGridComponent, GridServiceMaterial, IColumn } from 'app/shared'
 import { IServerEventHistory } from './common/server-event-history.model'
 import {
@@ -7,8 +7,9 @@ import {
 } from './common/server-event-history.service'
 import { HistoryType, HistoryTypeLabel } from 'app/shared/enums/history-type.enum'
 import { TranslocoPipe } from '@ngneat/transloco'
-import { JsonPipe } from '@angular/common'
 import { JsonToObjPipe } from './common/json-to-obj.pipe'
+import { MatDialog } from '@angular/material/dialog'
+import { ServerEventHistoryDetailDialogComponent } from './server-event-history-detail-dialog/server-event-history-detail-dialog.component'
 
 @Component({
   selector: 'app-server-event-history',
@@ -25,6 +26,8 @@ import { JsonToObjPipe } from './common/json-to-obj.pipe'
   ],
 })
 export class ServerEventHistoryComponent {
+  private dialog = inject(MatDialog)
+
   HistoryTypeLabels = HistoryTypeLabel
   historyType: { label: string; value: HistoryType }[] = Object.entries(HistoryType).map(
     ([key, value]) => ({ label: this.HistoryTypeLabels[key], value }),
@@ -62,5 +65,14 @@ export class ServerEventHistoryComponent {
 
   onClickAdd(event: unknown) {}
 
-  onRowSelect(event: IServerEventHistory) {}
+  onRowSelect(event: IServerEventHistory) {
+    if (!event?.id) {
+      return
+    }
+
+    this.dialog.open(ServerEventHistoryDetailDialogComponent, {
+      width: '520px',
+      data: { id: event.id },
+    })
+  }
 }

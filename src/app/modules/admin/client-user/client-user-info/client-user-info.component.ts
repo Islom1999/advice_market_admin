@@ -20,6 +20,7 @@ import { MatSelectModule } from '@angular/material/select'
 import { MatTableModule } from '@angular/material/table'
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator'
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner'
+import { MatDialog } from '@angular/material/dialog'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { WrapperBasicComponent } from 'app/shared'
 import {
@@ -42,6 +43,10 @@ import { TransactionsService } from 'app/modules/admin/transactions/common/trans
 import { ITransaction } from 'app/modules/admin/transactions/common/transactions.model'
 import { PaymentProviderLabel } from 'app/shared/enums/payment-provider.enum'
 import { TransactionStatusLabel } from 'app/shared/enums/transaction-status.enum'
+import { ClientUserServiceDialogComponent } from './client-user-service-dialog/client-user-service-dialog.component'
+import { ClientUserDocumentDialogComponent } from './client-user-document-dialog/client-user-document-dialog.component'
+import { JsonToObjPipe } from '../../server-event-history/common/json-to-obj.pipe'
+import { TranslocoPipe } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-client-user-info',
@@ -61,6 +66,8 @@ import { TransactionStatusLabel } from 'app/shared/enums/transaction-status.enum
     MatTableModule,
     MatPaginatorModule,
     MatProgressSpinnerModule,
+    JsonToObjPipe,
+    TranslocoPipe,
   ],
   templateUrl: './client-user-info.component.html',
   styleUrl: './client-user-info.component.scss',
@@ -75,6 +82,7 @@ export class ClientUserInfoComponent {
   private clientUserService = inject(ClientUserService)
   private serverEventHistoryService = inject(ServerEventHistoryService)
   private transactionsService = inject(TransactionsService)
+  private dialog = inject(MatDialog)
 
   private userId = signal<string | null>(null)
 
@@ -82,6 +90,8 @@ export class ClientUserInfoComponent {
   readonly isLoading = signal<boolean>(true)
   readonly isSaving = signal<boolean>(false)
   readonly isAddingBalance = signal<boolean>(false)
+  readonly deletingServiceId = signal<string | null>(null)
+  readonly deletingDocumentId = signal<string | null>(null)
 
   readonly orders = signal<IClientOrder[]>([])
   readonly ordersLoading = signal<boolean>(false)
@@ -132,7 +142,9 @@ export class ClientUserInfoComponent {
     () => this.user()?.client_generate_documents ?? [],
   )
 
-  readonly serviceDisplayedColumns = ['service', 'category', 'price']
+  readonly serviceDisplayedColumns = ['service', 'category', 'price', 'actions']
+  readonly documentDisplayedColumns = ['title', 'description', 'file', 'actions']
+  readonly generatedDocumentDisplayedColumns = ['title', 'type', 'file', 'updated_at', 'actions']
   readonly ordersDisplayedColumns = ['order_type', 'price', 'document', 'premium', 'created_at']
   readonly historyDisplayedColumns = ['history_type_label', 'key', 'value', 'created_at']
   readonly transactionDisplayedColumns = [
@@ -264,6 +276,198 @@ export class ClientUserInfoComponent {
       })
   }
 
+  openAddServiceDialog() {
+    if (!this.userId()) {
+      return
+    }
+
+    this.dialog
+      .open(ClientUserServiceDialogComponent, {
+        width: '480px',
+        disableClose: true,
+        data: { clientUserId: this.userId()! },
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        if (result === 'created' && this.userId()) {
+          this.showMessage("Xizmat muvaffaqiyatli qo'shildi")
+          this.loadUser(this.userId()!, {
+            keepLoader: true,
+            refreshOrders: false,
+            refreshHistories: false,
+            refreshTransactions: false,
+          })
+        }
+      })
+  }
+
+  openEditServiceDialog(service: IClientAdviceService) {
+    if (!this.userId()) {
+      return
+    }
+
+    this.dialog
+      .open(ClientUserServiceDialogComponent, {
+        width: '480px',
+        disableClose: true,
+        data: { clientUserId: this.userId()!, service },
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        if (result === 'updated' && this.userId()) {
+          this.showMessage("Xizmat ma'lumotlari yangilandi")
+          this.loadUser(this.userId()!, {
+            keepLoader: true,
+            refreshOrders: false,
+            refreshHistories: false,
+            refreshTransactions: false,
+          })
+        }
+      })
+  }
+
+  removeService(serviceId: string) {
+    if (!serviceId || this.deletingServiceId() === serviceId) {
+      return
+    }
+
+    this.deletingServiceId.set(serviceId)
+    this.clientUserService
+      .deleteClientAdviceService(serviceId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.showMessage("Xizmat o'chirildi")
+          if (this.userId()) {
+            this.loadUser(this.userId()!, {
+              keepLoader: true,
+              refreshOrders: false,
+              refreshHistories: false,
+              refreshTransactions: false,
+            })
+          } else {
+            this.deletingServiceId.set(null)
+          }
+        },
+        error: (error) => {
+          console.error(error)
+          this.deletingServiceId.set(null)
+          this.showMessage("Xizmatni o'chirishda xatolik yuz berdi", true)
+        },
+      })
+  }
+
+  openAddDocumentDialog() {
+    if (!this.userId()) {
+      return
+    }
+
+    this.dialog
+      .open(ClientUserDocumentDialogComponent, {
+        width: '520px',
+        disableClose: true,
+        data: { clientUserId: this.userId()! },
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        if (result === 'created' && this.userId()) {
+          this.showMessage("Hujjat muvaffaqiyatli qo'shildi")
+          this.loadUser(this.userId()!, {
+            keepLoader: true,
+            refreshOrders: false,
+            refreshHistories: false,
+            refreshTransactions: false,
+          })
+        }
+      })
+  }
+
+  openEditDocumentDialog(document: IClientAdviceFile) {
+    if (!this.userId()) {
+      return
+    }
+
+    this.dialog
+      .open(ClientUserDocumentDialogComponent, {
+        width: '520px',
+        disableClose: true,
+        data: { clientUserId: this.userId()!, document },
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        if (result === 'updated' && this.userId()) {
+          this.showMessage("Hujjat ma'lumotlari yangilandi")
+          this.loadUser(this.userId()!, {
+            keepLoader: true,
+            refreshOrders: false,
+            refreshHistories: false,
+            refreshTransactions: false,
+          })
+        }
+      })
+  }
+
+  removeDocument(documentId: string) {
+    if (!documentId || this.deletingDocumentId() === documentId) {
+      return
+    }
+
+    this.deletingDocumentId.set(documentId)
+    this.clientUserService
+      .deleteClientAdviceFile(documentId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.showMessage("Hujjat o'chirildi")
+          if (this.userId()) {
+            this.loadUser(this.userId()!, {
+              keepLoader: true,
+              refreshOrders: false,
+              refreshHistories: false,
+              refreshTransactions: false,
+            })
+          } else {
+            this.deletingDocumentId.set(null)
+          }
+        },
+        error: (error) => {
+          console.error(error)
+          this.deletingDocumentId.set(null)
+          this.showMessage("Hujjatni o'chirishda xatolik yuz berdi", true)
+        },
+      })
+  }
+
+  openGeneratedDocument(document: IClientGenerateDocument) {
+    if (!document?.file_id) {
+      this.showMessage('Hujjat fayli topilmadi', true)
+      return
+    }
+
+    const baseUrl = this.clientUserService.baseApi.apiBaseUrl.replace(/\/$/, '')
+    const fileUrl = `${baseUrl}/files/${document.file_id}/stream`
+
+    try {
+      window.open(fileUrl, '_blank', 'noopener')
+    } catch (error) {
+      console.error(error)
+      this.showMessage('Hujjatni ochishda xatolik yuz berdi', true)
+    }
+  }
+
+  canPreviewGeneratedDocument(document: IClientGenerateDocument | null | undefined) {
+    if (!document?.file_id) {
+      return false
+    }
+
+    const fileType = (document.file_type || '').toString().toLowerCase()
+    return fileType === 'pdf'
+  }
+
   onOrdersPageChange(event: PageEvent) {
     this.loadOrders({ pageIndex: event.pageIndex, pageSize: event.pageSize })
   }
@@ -301,6 +505,8 @@ export class ClientUserInfoComponent {
           this.isLoading.set(false)
           this.isSaving.set(false)
           this.isAddingBalance.set(false)
+          this.deletingServiceId.set(null)
+          this.deletingDocumentId.set(null)
 
           const shouldRefreshOrders = options?.refreshOrders ?? !this.ordersInitialized()
           if (shouldRefreshOrders && this.userId()) {
@@ -336,6 +542,8 @@ export class ClientUserInfoComponent {
           this.isLoading.set(false)
           this.isSaving.set(false)
           this.isAddingBalance.set(false)
+          this.deletingServiceId.set(null)
+          this.deletingDocumentId.set(null)
         },
       })
   }

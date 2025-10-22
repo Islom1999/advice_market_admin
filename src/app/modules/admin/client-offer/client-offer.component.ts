@@ -3,6 +3,7 @@ import { MatDialog } from '@angular/material/dialog'
 import { MaterialGridComponent, GridServiceMaterial, IColumn } from 'app/shared'
 import { IClientOffer, OfferStatus } from './common/client-offer.model'
 import { ClientOfferGridService, ClientOfferService } from './common/client-offer.service'
+import { ClientOfferDetailDialogComponent } from './client-offer-detail-dialog/client-offer-detail-dialog.component'
 
 @Component({
   selector: 'app-client-offer',
@@ -64,15 +65,20 @@ export class ClientOfferComponent {
   }
 
   onRowSelect(event: IClientOffer) {
-    // this.dialog
-    //   .open(ClientOfferFormComponent, {
-    //     data: { ClientOffer: event },
-    //   })
-    //   .afterClosed()
-    //   .subscribe((res) => {
-    //     if (res) {
-    //       this.$serviceGrid.onLoadPage(this.$serviceGrid.pageEvent)
-    //     }
-    //   })
+    if (!event?.id) {
+      return
+    }
+
+    this.dialog
+      .open(ClientOfferDetailDialogComponent, {
+        width: '520px',
+        data: { id: event.id },
+      })
+      .afterClosed()
+      .subscribe((result) => {
+        if (result?.updated) {
+          this.$serviceGrid.onLoadPage(this.$serviceGrid.pageEvent)
+        }
+      })
   }
 }

@@ -1,0 +1,74 @@
+<h2 mat-dialog-title>{{ isUpdate ? "Xizmatni tahrirlash" : "Foydalanuvchi xizmatini qo'shish" }}</h2>
+
+<mat-dialog-content>
+  @if (lookupsLoading()) {
+    <div class="py-10 flex justify-center">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else {
+    <form class="grid gap-4" [formGroup]="form">
+      <mat-form-field appearance="outline">
+        <mat-label>Kategoriya</mat-label>
+        <mat-select formControlName="sp_advice_category_id">
+          @for (category of categories(); track category.id) {
+            <mat-option [value]="category.id">
+              {{ category.name_uz || category.name_ru || category.name_kr || category.id }}
+            </mat-option>
+          }
+        </mat-select>
+        <mat-error *ngIf="form.get('sp_advice_category_id')?.hasError('required')">
+          Kategoriya majburiy
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Xizmat</mat-label>
+        <mat-select formControlName="sp_advice_service_id">
+          @for (service of services(); track service.id) {
+            <mat-option [value]="service.id">
+              {{ service.name_uz || service.name_ru || service.name_kr || service.id }}
+            </mat-option>
+          }
+        </mat-select>
+        <mat-error *ngIf="form.get('sp_advice_service_id')?.hasError('required')">
+          Xizmat majburiy
+        </mat-error>
+      </mat-form-field>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        <mat-form-field appearance="outline">
+          <mat-label>Minimal narx</mat-label>
+          <input matInput type="number" min="0" formControlName="price_from" />
+          <mat-error *ngIf="form.get('price_from')?.hasError('required')">
+            Minimal narx kiritilishi kerak
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Maksimal narx</mat-label>
+          <input matInput type="number" min="0" formControlName="price_to" />
+          <mat-error *ngIf="form.get('price_to')?.hasError('required')">
+            Maksimal narx kiritilishi kerak
+          </mat-error>
+        </mat-form-field>
+      </div>
+    </form>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="close()" [disabled]="isSaving()">Bekor qilish</button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    (click)="submit()"
+    [disabled]="form.invalid || isSaving() || lookupsLoading()"
+  >
+    @if (isSaving()) {
+      <mat-spinner diameter="20"></mat-spinner>
+    } @else {
+      {{ isUpdate ? 'Yangilash' : 'Saqlash' }}
+    }
+  </button>
+</mat-dialog-actions>

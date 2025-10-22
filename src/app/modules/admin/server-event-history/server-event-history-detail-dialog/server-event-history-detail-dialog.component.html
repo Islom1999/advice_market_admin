@@ -1,0 +1,54 @@
+<h2 mat-dialog-title>Server tarix detali</h2>
+
+<mat-dialog-content>
+  @if (isLoading()) {
+    <div class="py-12 flex justify-center">
+      <mat-spinner diameter="48"></mat-spinner>
+    </div>
+  } @else if (history()) {
+    @let item = history();
+    <div class="space-y-4">
+      <div>
+        <p class="text-xs uppercase text-gray-500 mb-1">Tarix turi</p>
+        <p class="text-base font-medium">
+          {{ item.history_type_label || historyTypeLabel[item.history_type] || item.history_type }}
+        </p>
+      </div>
+
+      <div>
+        <p class="text-xs uppercase text-gray-500 mb-1">Kalit</p>
+        <p class="text-base font-medium break-all">{{ item.key }}</p>
+      </div>
+
+      <div>
+        <p class="text-xs uppercase text-gray-500 mb-1">Harakat</p>
+        <p class="text-base font-medium break-all">
+          {{ item.key | transloco: item.value }}
+        </p>
+      </div>
+
+      <div>
+        <p class="text-xs uppercase text-gray-500 mb-1">Qiymat</p>
+        <pre class="p-3 bg-gray-100 rounded text-sm whitespace-pre-wrap break-words"
+          >{{ getParsedValue() | json }}
+        </pre>
+      </div>
+
+      <div>
+        <p class="text-xs uppercase text-gray-500 mb-1">Foydalanuvchi ID</p>
+        <p class="text-sm break-all">{{ item.user_id || '-' }}</p>
+      </div>
+
+      <div>
+        <p class="text-xs uppercase text-gray-500 mb-1">Yaratilgan</p>
+        <p class="text-sm">{{ item.created_at | date: 'dd.MM.yyyy HH:mm' }}</p>
+      </div>
+    </div>
+  } @else {
+    <p class="py-8 text-center text-gray-500">Tarix ma'lumotlari topilmadi.</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-flat-button color="primary" type="button" (click)="close()">Yopish</button>
+</mat-dialog-actions>

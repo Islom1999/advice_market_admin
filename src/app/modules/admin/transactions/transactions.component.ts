@@ -1,9 +1,11 @@
-﻿import { Component } from '@angular/core'
+﻿import { Component, inject } from '@angular/core'
 import { MaterialGridComponent, GridServiceMaterial, IColumn } from 'app/shared'
 import { ITransaction } from './common/transactions.model'
 import { TransactionsGridService, TransactionsService } from './common/transactions.service'
 import { PaymentProvider, PaymentProviderLabel } from 'app/shared/enums/payment-provider.enum'
 import { TransactionStatus, TransactionStatusLabel } from 'app/shared/enums/transaction-status.enum'
+import { MatDialog } from '@angular/material/dialog'
+import { TransactionsDetailDialogComponent } from './transactions-detail-dialog/transactions-detail-dialog.component'
 
 @Component({
   selector: 'app-transactions',
@@ -18,8 +20,11 @@ import { TransactionStatus, TransactionStatusLabel } from 'app/shared/enums/tran
       useExisting: TransactionsGridService,
     },
   ],
+  standalone: true,
 })
 export class TransactionsComponent {
+  private dialog = inject(MatDialog)
+
   paymentProvider: { value: string; label: string }[] = Object.entries(PaymentProvider).map(
     ([key, value]) => ({ value: value, label: PaymentProviderLabel[key] }),
   )
@@ -70,5 +75,14 @@ export class TransactionsComponent {
 
   onClickAdd(event: unknown) {}
 
-  onRowSelect(event: ITransaction) {}
+  onRowSelect(event: ITransaction) {
+    if (!event?.id) {
+      return
+    }
+
+    this.dialog.open(TransactionsDetailDialogComponent, {
+      width: '520px',
+      data: { id: event.id },
+    })
+  }
 }

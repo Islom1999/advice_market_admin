@@ -1,0 +1,84 @@
+<h2 mat-dialog-title>Tranzaksiya detali</h2>
+
+<mat-dialog-content>
+  @if (isLoading()) {
+    <div class="py-12 flex justify-center">
+      <mat-spinner diameter="48"></mat-spinner>
+    </div>
+  } @else if (transaction()) {
+    @let item = transaction();
+    <div class="space-y-4">
+      <div>
+        <p class="text-xs uppercase text-gray-500 mb-1">Tranzaksiya ID</p>
+        <p class="text-base font-medium break-all">{{ item.trans_id }}</p>
+      </div>
+
+      <div class="grid gap-3 md:grid-cols-2">
+        <div>
+          <p class="text-xs uppercase text-gray-500 mb-1">Provayder</p>
+          <p class="text-sm font-medium">{{ item.provider_label || item.provider }}</p>
+        </div>
+        <div>
+          <p class="text-xs uppercase text-gray-500 mb-1">Holat</p>
+          <p class="text-sm font-medium">{{ item.status_label || item.status }}</p>
+        </div>
+        <div>
+          <p class="text-xs uppercase text-gray-500 mb-1">Summasi</p>
+          <p class="text-sm font-medium">{{ item.amount | number: '1.0-0' }} so'm</p>
+        </div>
+        <div>
+          <p class="text-xs uppercase text-gray-500 mb-1">Foydalanuvchi ID</p>
+          <p class="text-xs break-all">{{ item.user_id || '-' }}</p>
+        </div>
+      </div>
+
+      <div class="grid gap-3 md:grid-cols-2">
+        <div>
+          <p class="text-xs uppercase text-gray-500 mb-1">Order ID</p>
+          <p class="text-xs break-all">{{ item.order_id || '-' }}</p>
+        </div>
+        <div>
+          <p class="text-xs uppercase text-gray-500 mb-1">Prepare ID</p>
+          <p class="text-xs break-all">{{ item.prepare_id || '-' }}</p>
+        </div>
+      </div>
+
+      <div class="grid gap-3 md:grid-cols-2">
+        <div>
+          <p class="text-xs uppercase text-gray-500 mb-1">Perform vaqt</p>
+          <p class="text-xs">
+            {{ item.perform_time ? (item.perform_time | date: 'dd.MM.yyyy HH:mm') : '-' }}
+          </p>
+        </div>
+        <div>
+          <p class="text-xs uppercase text-gray-500 mb-1">Cancel vaqt</p>
+          <p class="text-xs">
+            {{ item.cancel_time ? (item.cancel_time | date: 'dd.MM.yyyy HH:mm') : '-' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="grid gap-3 md:grid-cols-2">
+        <div>
+          <p class="text-xs uppercase text-gray-500 mb-1">Reason</p>
+          <p class="text-xs">{{ item.reason ?? '-' }}</p>
+        </div>
+        <div>
+          <p class="text-xs uppercase text-gray-500 mb-1">State</p>
+          <p class="text-xs">{{ item.state ?? '-' }}</p>
+        </div>
+      </div>
+
+      <div>
+        <p class="text-xs uppercase text-gray-500 mb-1">Yaratilgan</p>
+        <p class="text-xs">{{ item.created_at | date: 'dd.MM.yyyy HH:mm' }}</p>
+      </div>
+    </div>
+  } @else {
+    <p class="py-8 text-center text-gray-500">Tranzaksiya ma'lumotlari topilmadi.</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-flat-button color="primary" type="button" (click)="close()">Yopish</button>
+</mat-dialog-actions>
