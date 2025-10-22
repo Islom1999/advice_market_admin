@@ -41,7 +41,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
   {
     id: 'system-settings',
     title: 'System Settings',
-    permissions: ['super', 'translation_view', 'premium_view'],
+    permissions: ['super', 'translation_view', 'premium_view', 'costum_ai_view'],
     type: 'group',
     icon: 'heroicons_outline:cog-8-tooth',
     children: [
