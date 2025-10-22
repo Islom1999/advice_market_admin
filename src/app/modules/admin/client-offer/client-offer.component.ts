@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core'
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { MatDialog } from '@angular/material/dialog'
 import { MaterialGridComponent, GridServiceMaterial, IColumn } from 'app/shared'
 import { IClientOffer, OfferStatus } from './common/client-offer.model'
@@ -10,6 +10,7 @@ import { ClientOfferDetailDialogComponent } from './client-offer-detail-dialog/c
   imports: [MaterialGridComponent],
   templateUrl: './client-offer.component.html',
   styleUrl: './client-offer.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
       provide: GridServiceMaterial,
@@ -22,35 +23,37 @@ export class ClientOfferComponent {
   private $serviceGrid = inject(ClientOfferGridService)
   private dialog = inject(MatDialog)
 
-  offerStatus: { label: string; value: OfferStatus }[] = Object.entries(OfferStatus).map(
-    ([key, value]) => ({ label: key, value }),
-  )
-
-  columns: IColumn[] = [
+  readonly title = 'admin.clientOffer.title'
+  readonly offerStatusOptions: { label: string; value: OfferStatus }[] = Object.entries(
+    OfferStatus,
+  ).map(([key, value]) => ({
+    value,
+    label: `admin.clientOffer.status.${key}`,
+  }))
+  readonly columns: IColumn[] = [
     {
       field: 'phone',
-      header: 'phone',
+      header: 'admin.clientOffer.columns.phone',
       is_filter: true,
     },
     {
       field: 'title',
-      header: 'title',
+      header: 'admin.clientOffer.columns.title',
       is_filter: true,
     },
     {
       field: 'offer_status',
-      header: 'offer_status',
+      header: 'admin.clientOffer.columns.status',
       is_filter: true,
       filterType: 'select',
-      filterOptions: this.offerStatus,
+      filterOptions: this.offerStatusOptions,
     },
     {
       field: 'description',
-      header: 'description',
+      header: 'admin.clientOffer.columns.description',
       is_filter: true,
     },
   ]
-
   onClickAdd(event: any) {
     // this.dialog
     //   .open(ClientOfferFormComponent, {

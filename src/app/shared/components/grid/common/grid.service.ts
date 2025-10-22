@@ -1,4 +1,4 @@
-﻿import { inject, Injectable, signal } from '@angular/core'
+import { inject, Injectable, signal } from '@angular/core'
 import { Sort } from '@angular/material/sort'
 import { ActivatedRoute, Router } from '@angular/router'
 import { Observable } from 'rxjs'
@@ -127,11 +127,16 @@ export abstract class GridServiceMaterial<T = any> {
   }
 
   onLoadPage(event?: PageEvent | Sort) {
-    if (!event) return
+    if (!event) {
+      return
+    }
 
     if ('pageIndex' in event) {
-      this.pageEvent.pageIndex = event.pageIndex
-      this.pageEvent.pageSize = event.pageSize
+      this.pageEvent = {
+        ...this.pageEvent,
+        pageIndex: event.pageIndex,
+        pageSize: event.pageSize,
+      }
     }
 
     if ('active' in event) {
@@ -159,26 +164,30 @@ export abstract class GridServiceMaterial<T = any> {
 
     this.getAllData(requestParams).subscribe({
       next: (res) => {
+        const count = Number(res?.count ?? 0)
+
         if (!res?.data) {
           this.data.set([])
-          this.totalRecords = 0
-          this.pageEvent.length = 0 // 🟢 SINXRONLASHTIRISH
-          this._fuseProgressBarService.hide()
-          return
+        } else {
+          this.data.set(res.data)
         }
 
-        this.data.set(res.data)
-        this.totalRecords = res.count
-
-        // 🟢 BU QATORNI QO‘SHISH SHART
-        this.pageEvent.length = +res.count
+        this.totalRecords = count
+        this.pageEvent = {
+          ...this.pageEvent,
+          length: count,
+        }
 
         this._fuseProgressBarService.hide()
       },
       error: () => {
         this.data.set([])
-        this.totalRecords = 0
-        this.pageEvent.length = 0 // 🟢 error holatida ham
+        const count = 0
+        this.totalRecords = count
+        this.pageEvent = {
+          ...this.pageEvent,
+          length: count,
+        }
         this._fuseProgressBarService.hide()
       },
     })
@@ -193,7 +202,10 @@ export abstract class GridServiceMaterial<T = any> {
     }
 
     this.filterSort.filters = sanitized
-    this.pageEvent.pageIndex = 0
+    this.pageEvent = {
+      ...this.pageEvent,
+      pageIndex: 0,
+    }
     this.onLoadPage({
       pageIndex: this.pageEvent.pageIndex,
       pageSize: this.pageEvent.pageSize,
@@ -227,7 +239,10 @@ export abstract class GridServiceMaterial<T = any> {
   }
 
   next() {
-    this.pageEvent.pageIndex++
+    this.pageEvent = {
+      ...this.pageEvent,
+      pageIndex: this.pageEvent.pageIndex + 1,
+    }
     this.onLoadPage({
       pageIndex: this.pageEvent.pageIndex,
       pageSize: this.pageEvent.pageSize,
@@ -236,7 +251,10 @@ export abstract class GridServiceMaterial<T = any> {
   }
 
   prev() {
-    this.pageEvent.pageIndex = Math.max(0, this.pageEvent.pageIndex - 1)
+    this.pageEvent = {
+      ...this.pageEvent,
+      pageIndex: Math.max(0, this.pageEvent.pageIndex - 1),
+    }
     this.onLoadPage({
       pageIndex: this.pageEvent.pageIndex,
       pageSize: this.pageEvent.pageSize,

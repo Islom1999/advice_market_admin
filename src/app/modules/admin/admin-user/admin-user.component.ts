@@ -22,20 +22,22 @@ export class AdminUserComponent {
   private $serviceGrid = inject(AdminUserGridService)
   private dialog = inject(MatDialog)
 
-  columns: IColumn[] = [
+  readonly title = 'admin.user.title'
+  readonly addButtonLabel = 'admin.user.actions.add'
+  readonly columns: IColumn[] = [
     {
       field: 'name',
-      header: 'name',
+      header: 'admin.user.columns.name',
       is_filter: true,
     },
     {
       field: 'email',
-      header: 'email',
+      header: 'admin.user.columns.email',
       is_filter: true,
     },
     {
       field: 'role.name',
-      header: 'role.name',
+      header: 'admin.user.columns.role',
     },
   ]
 

@@ -25,15 +25,17 @@ export class AdminPermissionComponent {
   private $serviceGrid = inject(AdminPermissionGridService)
   private dialog = inject(MatDialog)
 
-  columns: IColumn[] = [
+  readonly title = 'admin.permission.title'
+  readonly addButtonLabel = 'admin.permission.actions.add'
+  readonly columns: IColumn[] = [
     {
       field: 'key',
-      header: 'key',
+      header: 'admin.permission.columns.key',
       is_filter: true,
     },
     {
       field: 'name',
-      header: 'name',
+      header: 'admin.permission.columns.name',
       is_filter: true,
     },
   ]

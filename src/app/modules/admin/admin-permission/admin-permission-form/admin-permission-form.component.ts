@@ -6,10 +6,11 @@ import { AdminPermissionService } from '../common/admin-parmission.service'
 import { MatButtonModule } from '@angular/material/button'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatInputModule } from '@angular/material/input'
+import { TranslocoPipe } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-admin-permission-form',
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, TranslocoPipe],
   templateUrl: './admin-permission-form.component.html',
   styleUrl: './admin-permission-form.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

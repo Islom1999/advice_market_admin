@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
+import { Component, inject } from '@angular/core'
 import { MatDialog } from '@angular/material/dialog'
 import { GridServiceMaterial, IColumn, MaterialGridComponent } from 'app/shared'
 import { AdminRoleFormComponent } from './admin-role-form/admin-role-form.component'
@@ -10,7 +10,6 @@ import { AdminRoleService, AdminRoleGridService } from './common/admin-role.serv
   imports: [MaterialGridComponent],
   templateUrl: './admin-role.component.html',
   styleUrl: './admin-role.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
       provide: GridServiceMaterial,
@@ -23,15 +22,17 @@ export class AdminRoleComponent {
   private $serviceGrid = inject(AdminRoleGridService)
   private dialog = inject(MatDialog)
 
-  columns: IColumn[] = [
+  readonly title = 'admin.role.title'
+  readonly addButtonLabel = 'admin.role.actions.add'
+  readonly columns: IColumn[] = [
     {
       field: 'name',
-      header: 'name',
+      header: 'admin.role.columns.name',
       is_filter: true,
     },
     {
       field: 'description',
-      header: 'description',
+      header: 'admin.role.columns.description',
       is_filter: true,
     },
   ]

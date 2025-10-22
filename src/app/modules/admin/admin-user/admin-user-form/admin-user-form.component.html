@@ -1,23 +1,29 @@
-<h2 mat-dialog-title>{{ data?.AdminUser ? 'Tahrirlash' : "Yangi qo'shish" }}</h2>
+<h2 mat-dialog-title>
+  {{
+    data?.AdminUser
+      ? ('admin.user.form.editTitle' | transloco)
+      : ('admin.user.form.createTitle' | transloco)
+  }}
+</h2>
 
 <form class="flex flex-col gap-2 mt-4" [formGroup]="form" (ngSubmit)="submit()" mat-dialog-content>
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Name</mat-label>
+      <mat-label>{{ 'admin.user.form.fields.name' | transloco }}</mat-label>
       <input matInput formControlName="name" />
     </mat-form-field>
   </div>
 
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Email</mat-label>
+      <mat-label>{{ 'admin.user.form.fields.email' | transloco }}</mat-label>
       <input type="email" matInput formControlName="email" />
     </mat-form-field>
   </div>
 
   <div class="item w-full">
     <mat-form-field appearance="outline" class="w-full">
-      <mat-label>Role</mat-label>
+      <mat-label>{{ 'admin.user.form.fields.role' | transloco }}</mat-label>
       <mat-select formControlName="role_id" required>
         @for (role of roles(); track role.id) {
           <mat-option [value]="role.id">
@@ -30,7 +36,7 @@
 
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Password</mat-label>
+      <mat-label>{{ 'admin.user.form.fields.password' | transloco }}</mat-label>
       <input matInput formControlName="password" />
     </mat-form-field>
   </div>
@@ -39,13 +45,17 @@
     <div class="flex justify-between">
       <div class="item">
         <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
-          Saqlash
+          {{ 'admin.user.form.actions.save' | transloco }}
         </button>
-        <button mat-button type="button" (click)="dialogRef.close()">Bekor qilish</button>
+        <button mat-button type="button" (click)="dialogRef.close()">
+          {{ 'admin.user.form.actions.cancel' | transloco }}
+        </button>
       </div>
       <div class="item">
         @if (data?.AdminUser) {
-          <button mat-button type="button" color="warn" (click)="delete()">O'chirish</button>
+          <button mat-button type="button" color="warn" (click)="delete()">
+            {{ 'admin.user.form.actions.delete' | transloco }}
+          </button>
         }
       </div>
     </div>

@@ -1,23 +1,29 @@
-<h2 mat-dialog-title>{{ data?.adminRole ? 'Tahrirlash' : "Yangi qo'shish" }}</h2>
+<h2 mat-dialog-title>
+  {{
+    data?.adminRole
+      ? ('admin.role.form.editTitle' | transloco)
+      : ('admin.role.form.createTitle' | transloco)
+  }}
+</h2>
 
 <form class="flex flex-col gap-2 mt-4" [formGroup]="form" (ngSubmit)="submit()" mat-dialog-content>
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Name</mat-label>
+      <mat-label>{{ 'admin.role.form.fields.name' | transloco }}</mat-label>
       <input matInput formControlName="name" />
     </mat-form-field>
   </div>
 
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Description</mat-label>
+      <mat-label>{{ 'admin.role.form.fields.description' | transloco }}</mat-label>
       <input matInput formControlName="description" />
     </mat-form-field>
   </div>
 
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Ruxsatnomalar</mat-label>
+      <mat-label>{{ 'admin.role.form.fields.permissions' | transloco }}</mat-label>
       <mat-select
         multiple
         (selectionChange)="onPermissionSelect($event)"
@@ -34,13 +40,17 @@
     <div class="flex justify-between">
       <div class="item">
         <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
-          Saqlash
+          {{ 'admin.role.form.actions.save' | transloco }}
         </button>
-        <button mat-button type="button" (click)="dialogRef.close()">Bekor qilish</button>
+        <button mat-button type="button" (click)="dialogRef.close()">
+          {{ 'admin.role.form.actions.cancel' | transloco }}
+        </button>
       </div>
       <div class="item">
         @if (data?.adminRole) {
-          <button mat-button type="button" color="warn" (click)="delete()">O'chirish</button>
+          <button mat-button type="button" color="warn" (click)="delete()">
+            {{ 'admin.role.form.actions.delete' | transloco }}
+          </button>
         }
       </div>
     </div>

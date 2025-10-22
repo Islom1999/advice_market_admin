@@ -10,6 +10,7 @@ import { AdminPermissionService } from '../../admin-permission/common/admin-parm
 import { IAdminUser } from '../common/admin-user.model'
 import { AdminUserService } from '../common/admin-user.service'
 import { AdminRoleService } from '../../admin-role/common/admin-role.service'
+import { TranslocoPipe } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-admin-user-form',
@@ -19,6 +20,7 @@ import { AdminRoleService } from '../../admin-role/common/admin-role.service'
     MatInputModule,
     MatButtonModule,
     MatSelectModule,
+    TranslocoPipe,
   ],
   templateUrl: './admin-user-form.component.html',
   styleUrl: './admin-user-form.component.scss',

@@ -14,11 +14,15 @@
           color="primary"
           type="button"
           (click)="exportToExcel()"
-          aria-label="Excelga eksport qilish"
+          [attr.aria-label]="'admin.grid.actions.exportExcel' | transloco"
         >
           <mat-icon>file_download</mat-icon>
         </button>
-        <button mat-icon-button type="button" aria-label="CSV eksport qilish">
+        <button
+          mat-icon-button
+          type="button"
+          [attr.aria-label]="'admin.grid.actions.exportCsv' | transloco"
+        >
           <mat-icon>file_upload</mat-icon>
         </button>
       }
@@ -37,27 +41,29 @@
       >
         @for (column of filterableColumns; track column.field) {
           <mat-form-field appearance="outline" class="w-full">
-            <mat-label>{{ getFilterLabel(column) }}</mat-label>
+            <mat-label>{{ getFilterLabel(column) | transloco }}</mat-label>
             @switch (column.filterType) {
               @case ('select') {
                 <mat-select
                   [formControlName]="column.field"
-                  [placeholder]="column.filterPlaceholder || getFilterLabel(column)"
+                  [placeholder]="column.filterPlaceholder || getFilterLabel(column) | transloco"
                 >
-                  <mat-option [value]="">Barchasi</mat-option>
+                  <mat-option [value]="">{{ 'admin.grid.filter.all' | transloco }}</mat-option>
                   @for (option of column.filterOptions || []; track option.value ?? option.label) {
-                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                    <mat-option [value]="option.value">
+                      {{ option.label | transloco }}
+                    </mat-option>
                   }
                 </mat-select>
               }
               @case ('boolean') {
                 <mat-select
                   [formControlName]="column.field"
-                  [placeholder]="column.filterPlaceholder || getFilterLabel(column)"
+                  [placeholder]="column.filterPlaceholder || getFilterLabel(column) | transloco"
                 >
-                  <mat-option [value]="">Barchasi</mat-option>
-                  <mat-option value="true">Ha</mat-option>
-                  <mat-option value="false">Yo'q</mat-option>
+                  <mat-option [value]="">{{ 'admin.grid.filter.all' | transloco }}</mat-option>
+                  <mat-option value="true">{{ 'admin.grid.filter.yes' | transloco }}</mat-option>
+                  <mat-option value="false">{{ 'admin.grid.filter.no' | transloco }}</mat-option>
                 </mat-select>
               }
               @default {
@@ -65,14 +71,14 @@
                   <input
                     matInput
                     [formControlName]="column.field"
-                    [placeholder]="column.filterPlaceholder || getFilterLabel(column)"
+                    [placeholder]="column.filterPlaceholder || getFilterLabel(column) | transloco"
                     type="text"
                   />
                   <button
                     mat-icon-button
                     type="button"
                     matSuffix
-                    aria-label="Filterni tozalash"
+                    [attr.aria-label]="'admin.grid.actions.clearFilter' | transloco"
                     (click)="clearSingleFilter(column.field)"
                     *ngIf="filterForm.get(column.field)?.value"
                   >
@@ -91,7 +97,7 @@
             (click)="resetFilters()"
             [disabled]="!hasActiveFilters"
           >
-            Filtrlarni tozalash
+            {{ 'admin.grid.actions.resetFilters' | transloco }}
           </button>
         </div>
       </form>
@@ -104,7 +110,7 @@
             @if (isTemplateRef(t)) {
               <ng-container *ngTemplateOutlet="t"></ng-container>
             } @else {
-              <h2>{{ t }}</h2>
+              <h2>{{ t | transloco }}</h2>
             }
           </ng-container>
         }
@@ -120,7 +126,7 @@
       <div class="bg-white">
         <table #dt mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
           <ng-container *ngFor="let col of columns" [matColumnDef]="col.field">
-            <th mat-header-cell *matHeaderCellDef>{{ col.header }}</th>
+            <th mat-header-cell *matHeaderCellDef>{{ col.header | transloco }}</th>
             <td mat-cell *matCellDef="let row">
               @if (col.template === 'custom' && templateCostumFields) {
                 <ng-container
@@ -142,9 +148,11 @@
         </table>
 
         <div class="flex justify-between">
-          <h2 class="px-4 py-3 text-blue-600">{{ $data.totalRecords }} ta malumot topildi</h2>
+          <h2 class="px-4 py-3 text-blue-600">
+            {{ 'admin.grid.total' | transloco: { count: $data.totalRecords } }}
+          </h2>
           <mat-paginator
-            [length]="$data.pageEvent.length"
+            [length]="$data.totalRecords"
             [pageSize]="$data.pageEvent.pageSize"
             [pageIndex]="$data.pageEvent.pageIndex"
             [pageSizeOptions]="[5, 10, 20]"

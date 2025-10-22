@@ -1,7 +1,8 @@
 <app-grid
-  [title]="'Adminlar ro\'yhati'"
+  [title]="title"
   [columns]="columns"
   [showAddButton]="true"
+  [addButtonText]="addButtonLabel"
   (onClickAdd)="onClickAdd($event)"
   (onRowSelect)="onRowSelect($event)"
 ></app-grid>

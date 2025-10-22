@@ -18,6 +18,7 @@ import { MatInputModule } from '@angular/material/input'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ClientOfferService } from '../common/client-offer.service'
 import { IClientOffer, OfferStatus } from '../common/client-offer.model'
+import { TranslocoPipe } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-client-offer-detail-dialog',
@@ -32,6 +33,7 @@ import { IClientOffer, OfferStatus } from '../common/client-offer.model'
     MatFormFieldModule,
     ReactiveFormsModule,
     MatInputModule,
+    TranslocoPipe,
   ],
   templateUrl: './client-offer-detail-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,14 +44,10 @@ export class ClientOfferDetailDialogComponent {
   private fb = inject(FormBuilder)
   private clientOfferService = inject(ClientOfferService)
 
-  readonly statusOptions = Object.values(OfferStatus).map((value) => ({
-    value,
-    label: value,
-  }))
-
   readonly isLoading = signal<boolean>(true)
   readonly isSaving = signal<boolean>(false)
   readonly offer = signal<IClientOffer | null>(null)
+  readonly statusOptions = Object.values(OfferStatus)
 
   readonly statusForm = this.fb.group({
     offer_status: [null as OfferStatus | null, Validators.required],

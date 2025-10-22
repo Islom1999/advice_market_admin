@@ -96,6 +96,8 @@ export class MaterialGridComponent<T> implements AfterViewInit, OnChanges, OnDes
   constructor(public $data: GridServiceMaterial<T>) {
     effect(() => {
       this.dataSource.data = this.$data.data()
+      this.syncPaginator()
+      this.cdr.markForCheck()
     })
   }
 
@@ -215,5 +217,18 @@ export class MaterialGridComponent<T> implements AfterViewInit, OnChanges, OnDes
     this.filterChangesSub = this.filterForm.valueChanges
       .pipe(debounceTime(300))
       .subscribe((value) => this.$data.applyFilters(value))
+  }
+
+  private syncPaginator(): void {
+    if (!this.paginator) {
+      return
+    }
+
+    const { pageIndex, pageSize } = this.$data.pageEvent
+    const total = this.$data.totalRecords
+
+    this.paginator.length = total
+    this.paginator.pageIndex = pageIndex
+    this.paginator.pageSize = pageSize
   }
 }

@@ -9,6 +9,7 @@ import { AdminRoleService } from '../common/admin-role.service'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { AdminPermissionService } from '../../admin-permission/common/admin-parmission.service'
 import { MatSelectChange, MatSelectModule } from '@angular/material/select'
+import { TranslocoPipe } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-admin-role-form',
@@ -18,6 +19,7 @@ import { MatSelectChange, MatSelectModule } from '@angular/material/select'
     MatInputModule,
     MatButtonModule,
     MatSelectModule,
+    TranslocoPipe,
   ],
   templateUrl: './admin-role-form.component.html',
   styleUrl: './admin-role-form.component.scss',

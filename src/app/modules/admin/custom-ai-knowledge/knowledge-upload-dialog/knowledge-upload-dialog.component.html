@@ -1,60 +1,71 @@
-<app-wrapper-basic [title]="!this.id() ? 'Yangi material qoshish' : 'Material'">
+<app-wrapper-basic
+  [title]="id() ? 'admin.customAiKnowledge.detail.title' : 'admin.customAiKnowledge.create.title'"
+>
   <div body>
     <div class="flex items-center gap-3 mb-4">
       <button mat-button color="primary" (click)="cancel()">
         <mat-icon>arrow_back</mat-icon>
-        Orqaga
+        {{ 'admin.common.actions.back' | transloco }}
       </button>
     </div>
 
     <div class="flex flex-col w-full">
       <form [formGroup]="form" (ngSubmit)="submit()" mat-dialog-content class="flex flex-col gap-4">
         <mat-form-field appearance="outline">
-          <mat-label>Sarlavha</mat-label>
-          <input matInput formControlName="title" maxlength="255" placeholder="Majburiy emas" />
+          <mat-label>{{ 'admin.customAiKnowledge.form.fields.title' | transloco }}</mat-label>
+          <input
+            matInput
+            formControlName="title"
+            maxlength="255"
+            [placeholder]="'admin.customAiKnowledge.form.placeholders.title' | transloco"
+          />
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Izoh</mat-label>
+          <mat-label>{{ 'admin.customAiKnowledge.form.fields.description' | transloco }}</mat-label>
           <textarea
             matInput
             formControlName="description"
             rows="3"
             maxlength="2048"
-            placeholder="Qo'shimcha ma'lumot (ixtiyoriy)"
+            [placeholder]="'admin.customAiKnowledge.form.placeholders.description' | transloco"
           ></textarea>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Til</mat-label>
+          <mat-label>{{ 'admin.customAiKnowledge.form.fields.language' | transloco }}</mat-label>
           <mat-select formControlName="language">
-            <mat-option [value]="''">Tanlanmagan</mat-option>
+            <mat-option [value]="''">{{ 'admin.common.select.none' | transloco }}</mat-option>
             @for (lang of languages; track lang.value) {
-              <mat-option [value]="lang.value">{{ lang.label }}</mat-option>
+              <mat-option [value]="lang.value">{{ lang.labelKey | transloco }}</mat-option>
             }
           </mat-select>
         </mat-form-field>
 
         @if (!this.id()) {
           <div class="file-field">
-            <label class="text-sm font-medium text-gray-700">Fayl *</label>
+            <label class="text-sm font-medium text-gray-700">
+              {{ 'admin.customAiKnowledge.form.fields.file' | transloco }}
+            </label>
             <input type="file" accept=".pdf,.docx" (change)="onFileSelected($event)" />
             @if (form.value.file) {
               <div class="mt-2 flex items-center justify-between rounded-lg bg-gray-100 px-3 py-2">
                 <span class="text-sm text-gray-700">{{ form.value.file?.name }}</span>
                 <button mat-button type="button" color="warn" (click)="removeFile()">
-                  O'chirish
+                  {{ 'admin.common.actions.delete' | transloco }}
                 </button>
               </div>
             }
             @if (form.get('file')?.invalid && form.get('file')?.touched) {
-              <p class="mt-1 text-sm text-red-600">Fayl tanlash majburiy</p>
+              <p class="mt-1 text-sm text-red-600">
+                {{ 'admin.customAiKnowledge.errors.fileRequired' | transloco }}
+              </p>
             }
           </div>
 
           @if (errorMessage) {
             <div class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-              {{ errorMessage }}
+              {{ errorMessage | transloco }}
             </div>
           }
         }
@@ -71,7 +82,9 @@
           >
             <div class="text-center">
               <i class="pi pi-file-pdf text-6xl mb-4 block text-gray-400"></i>
-              <span class="text-lg font-medium">No PDF to display {{ safePdfUrl() }}</span>
+              <span class="text-lg font-medium">
+                {{ 'admin.customAiKnowledge.preview.noPdf' | transloco }}
+              </span>
             </div>
           </div>
         }
@@ -80,7 +93,7 @@
       @if (!this.id()) {
         <div align="end">
           <button mat-button type="button" (click)="cancel()" [disabled]="uploading">
-            Bekor qilish
+            {{ 'admin.common.actions.cancel' | transloco }}
           </button>
           <button
             mat-flat-button
@@ -90,9 +103,9 @@
             [disabled]="uploading"
           >
             @if (uploading) {
-              <span>Yuklanmoqda...</span>
+              <span>{{ 'admin.common.status.loading' | transloco }}</span>
             } @else {
-              <span>Yuklash</span>
+              <span>{{ 'admin.common.actions.upload' | transloco }}</span>
             }
           </button>
         </div>

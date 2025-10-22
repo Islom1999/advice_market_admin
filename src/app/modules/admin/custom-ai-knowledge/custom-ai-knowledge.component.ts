@@ -9,7 +9,7 @@ import { KnowledgeGridService } from './common/knowledge.service'
   imports: [MaterialGridComponent],
   template: `
     <app-grid
-      [title]="'Costum AI Documents royhati'"
+      [title]="title"
       [columns]="columns"
       [showAddButton]="true"
       (onClickAdd)="onClickAdd($event)"
@@ -30,34 +30,35 @@ export class CustomAiKnowledgeComponent {
   private router = inject(Router)
   private route = inject(ActivatedRoute)
 
+  readonly title = 'admin.customAiKnowledge.title'
   columns: IColumn[] = [
     {
       field: 'title',
-      header: 'Nomi',
+      header: 'admin.customAiKnowledge.columns.title',
     },
     {
       field: 'language',
-      header: 'Til',
+      header: 'admin.customAiKnowledge.columns.language',
     },
     {
       field: 'original_filename',
-      header: 'original_filename',
+      header: 'admin.customAiKnowledge.columns.originalFilename',
     },
     {
       field: 'mime_type',
-      header: 'mime_type',
+      header: 'admin.customAiKnowledge.columns.mimeType',
     },
     {
       field: 'file_size',
-      header: 'file_size',
+      header: 'admin.customAiKnowledge.columns.fileSize',
     },
     {
       field: 'chunk_count',
-      header: 'chunk_count',
+      header: 'admin.customAiKnowledge.columns.chunkCount',
     },
     {
       field: 'updated_at',
-      header: 'updated_at',
+      header: 'admin.customAiKnowledge.columns.updatedAt',
       template: 'date',
     },
   ]

@@ -1,13 +1,11 @@
-﻿<app-grid
-  [title]="'Server Event History'"
+<app-grid
+  [title]="title"
   [columns]="columns"
   [showAddButton]="false"
   [showExportButtons]="false"
   [templateCostumFields]="templateCostumFields"
   (onRowSelect)="onRowSelect($event)"
 ></app-grid>
-
-{{ 'history.payment_balance' | transloco: value }}
 
 <ng-template #templateCostumFields let-column="column" let-row="row">
   @switch (column.field) {

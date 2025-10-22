@@ -1,4 +1,4 @@
-<h2 mat-dialog-title>Taklif ma'lumotlari</h2>
+<h2 mat-dialog-title>{{ 'admin.clientOffer.detail.title' | transloco }}</h2>
 
 <mat-dialog-content>
   @if (isLoading()) {
@@ -8,17 +8,23 @@
   } @else if (offer()) {
     <div class="space-y-4">
       <div>
-        <p class="text-xs uppercase text-gray-500 mb-1">Sarlavha</p>
+        <p class="text-xs uppercase text-gray-500 mb-1">
+          {{ 'admin.clientOffer.detail.fields.title' | transloco }}
+        </p>
         <p class="text-base font-medium">{{ offer().title || '-' }}</p>
       </div>
 
       <div>
-        <p class="text-xs uppercase text-gray-500 mb-1">Telefon</p>
+        <p class="text-xs uppercase text-gray-500 mb-1">
+          {{ 'admin.clientOffer.detail.fields.phone' | transloco }}
+        </p>
         <p class="text-base font-medium">{{ offer().phone }}</p>
       </div>
 
       <div>
-        <p class="text-xs uppercase text-gray-500 mb-1">Tavsif</p>
+        <p class="text-xs uppercase text-gray-500 mb-1">
+          {{ 'admin.clientOffer.detail.fields.description' | transloco }}
+        </p>
         <p class="text-sm whitespace-pre-wrap">
           {{ offer().description || '-' }}
         </p>
@@ -26,25 +32,31 @@
 
       <form [formGroup]="statusForm" class="space-y-3 pt-2">
         <mat-form-field appearance="outline" class="w-full">
-          <mat-label>Status</mat-label>
+          <mat-label>{{ 'admin.clientOffer.detail.fields.status' | transloco }}</mat-label>
           <mat-select formControlName="offer_status">
-            @for (item of statusOptions; track item.value) {
-              <mat-option [value]="item.value">{{ item.label }}</mat-option>
+            @for (item of statusOptions; track item) {
+              <mat-option [value]="item">
+                {{ ('admin.clientOffer.status.' + item) | transloco }}
+              </mat-option>
             }
           </mat-select>
           <mat-error *ngIf="statusForm.get('offer_status')?.hasError('required')">
-            Status tanlanishi shart
+            {{ 'admin.clientOffer.detail.errors.statusRequired' | transloco }}
           </mat-error>
         </mat-form-field>
       </form>
     </div>
   } @else {
-    <p class="py-8 text-center text-gray-500">Taklif ma'lumotlari topilmadi.</p>
+    <p class="py-8 text-center text-gray-500">
+      {{ 'admin.clientOffer.detail.messages.notFound' | transloco }}
+    </p>
   }
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button mat-button type="button" (click)="close()" [disabled]="isSaving()">Yopish</button>
+  <button mat-button type="button" (click)="close()" [disabled]="isSaving()">
+    {{ 'admin.common.actions.close' | transloco }}
+  </button>
   <button
     mat-flat-button
     color="primary"
@@ -55,7 +67,7 @@
     @if (isSaving()) {
       <mat-spinner diameter="20"></mat-spinner>
     } @else {
-      Saqlash
+      {{ 'admin.common.actions.save' | transloco }}
     }
   </button>
 </mat-dialog-actions>

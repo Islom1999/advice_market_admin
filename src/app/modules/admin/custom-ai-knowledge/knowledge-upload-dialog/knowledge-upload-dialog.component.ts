@@ -23,16 +23,17 @@ import { ActivatedRoute, Router } from '@angular/router'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser'
 import { environment } from 'environments/environment'
+import { TranslocoService } from '@ngneat/transloco'
+import { TranslocoPipe } from '@ngneat/transloco'
 
 type LanguageOption = {
   value: string
-  label: string
+  labelKey: string
 }
 
 @Component({
   selector: 'app-knowledge-upload-dialog',
   imports: [
-    NgIf,
     ReactiveFormsModule,
     MatDialogModule,
     MatFormFieldModule,
@@ -42,6 +43,7 @@ type LanguageOption = {
     MatSnackBarModule,
     WrapperBasicComponent,
     MatIconModule,
+    TranslocoPipe,
   ],
   templateUrl: './knowledge-upload-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,12 +60,13 @@ export class KnowledgeUploadDialogComponent implements OnInit {
   private readonly router = inject(Router)
   private readonly route = inject(ActivatedRoute)
   private readonly sanitizer = inject(DomSanitizer)
+  private readonly transloco = inject(TranslocoService)
 
   readonly languages: LanguageOption[] = [
-    { value: 'uz', label: "O'zbekcha" },
-    { value: 'ru', label: 'Ruscha' },
-    { value: 'en', label: 'Inglizcha' },
-    { value: 'kr', label: 'Kril' },
+    { value: 'uz', labelKey: 'admin.customAiKnowledge.languages.uz' },
+    { value: 'ru', labelKey: 'admin.customAiKnowledge.languages.ru' },
+    { value: 'en', labelKey: 'admin.customAiKnowledge.languages.en' },
+    { value: 'kr', labelKey: 'admin.customAiKnowledge.languages.kr' },
   ]
 
   id = toSignal(this.route.params.pipe(map((p) => p['id'])), {
@@ -135,7 +138,7 @@ export class KnowledgeUploadDialogComponent implements OnInit {
 
     const { title, description, language, file } = this.form.value
     if (!file) {
-      this.errorMessage = 'Fayl tanlanmagan'
+      this.errorMessage = 'admin.customAiKnowledge.errors.fileRequired'
       return
     }
 
@@ -144,7 +147,7 @@ export class KnowledgeUploadDialogComponent implements OnInit {
     if (title?.trim()) {
       formData.append('title', title.trim())
     }
-    if (title?.trim()) {
+    if (description?.trim()) {
       formData.append('description', description.trim())
     }
     if (language) {
@@ -163,14 +166,22 @@ export class KnowledgeUploadDialogComponent implements OnInit {
       )
       .subscribe({
         next: (response) => {
-          this.snackBar.open(`"${response.title}" hujjati yuklandi`, 'OK', {
-            duration: 3000,
-          })
+          this.snackBar.open(
+            this.transloco.translate('admin.customAiKnowledge.notifications.uploadSuccess', {
+              title: response.title,
+            }),
+            this.transloco.translate('admin.common.actions.ok'),
+            {
+              duration: 3000,
+            },
+          )
         },
         error: (error) => {
           const backendMessage = error?.error?.message
           this.errorMessage =
-            typeof backendMessage === 'string' ? backendMessage : 'Yuklashda xatolik yuz berdi'
+            typeof backendMessage === 'string'
+              ? backendMessage
+              : 'admin.customAiKnowledge.errors.uploadFailed'
         },
       })
   }
