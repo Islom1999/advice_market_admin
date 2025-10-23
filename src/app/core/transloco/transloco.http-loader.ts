@@ -18,6 +18,8 @@ export class TranslocoHttpLoader implements TranslocoLoader {
    * @param lang
    */
   getTranslation(lang: string): Observable<Translation> {
-    return this._httpClient.get<Translation>(`${environment.endpoint}/client/translation/${lang}`)
+    return this._httpClient.get<Translation>(
+      `${environment.endpoint}/admin/translation/admin/${lang}`,
+    )
   }
 }

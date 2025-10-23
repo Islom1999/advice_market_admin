@@ -24,6 +24,7 @@ import {
 import { ClientUserService } from '../../common/client-user.service'
 import { IClientAdviceFile } from '../../common/client-user.model'
 import { FileType } from 'app/shared/enums/file_type'
+import { TranslocoPipe, TranslocoService } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-client-user-document-dialog',
@@ -38,6 +39,7 @@ import { FileType } from 'app/shared/enums/file_type'
     MatProgressSpinnerModule,
     MatSnackBarModule,
     UploadFileComponent,
+    TranslocoPipe,
   ],
   templateUrl: './client-user-document-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,6 +50,7 @@ export class ClientUserDocumentDialogComponent {
   private snackBar = inject(MatSnackBar)
   private destroyRef = inject(DestroyRef)
   private clientUserService = inject(ClientUserService)
+  private transloco = inject(TranslocoService)
 
   private readonly clientUserId: string
   readonly isUpdate: boolean
@@ -110,7 +113,7 @@ export class ClientUserDocumentDialogComponent {
     const fileId = this.uploadFiles()?.[0]?.uploadData?.id ?? this.existingDocument?.file_id ?? ''
 
     if (!fileId) {
-      this.showMessage('Fayl yuklanishi shart', true)
+      this.showMessage(this.transloco.translate('admin.clientUser.messages.fileRequired'), true)
       return
     }
 
@@ -141,9 +144,11 @@ export class ClientUserDocumentDialogComponent {
       error: (error) => {
         console.error(error)
         this.isSaving.set(false)
-        const errorMessage = this.isUpdate
-          ? 'Hujjatni yangilashda xatolik yuz berdi'
-          : "Hujjat qo'shishda xatolik yuz berdi"
+        const errorMessage = this.transloco.translate(
+          this.isUpdate
+            ? 'admin.clientUser.messages.documentUpdateError'
+            : 'admin.clientUser.messages.documentCreateError',
+        )
         this.showMessage(errorMessage, true)
       },
     })
@@ -156,7 +161,7 @@ export class ClientUserDocumentDialogComponent {
   }
 
   private showMessage(message: string, isError = false) {
-    this.snackBar.open(message, 'Yopish', {
+    this.snackBar.open(message, this.transloco.translate('admin.common.actions.close'), {
       duration: isError ? 3500 : 2200,
       panelClass: isError ? ['snackbar-error'] : ['snackbar-success'],
     })

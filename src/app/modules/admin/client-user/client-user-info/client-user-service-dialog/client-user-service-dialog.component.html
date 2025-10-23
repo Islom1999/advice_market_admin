@@ -1,4 +1,10 @@
-<h2 mat-dialog-title>{{ isUpdate ? "Xizmatni tahrirlash" : "Foydalanuvchi xizmatini qo'shish" }}</h2>
+<h2 mat-dialog-title>
+  {{
+    isUpdate
+      ? ('admin.clientUser.serviceDialog.titleEdit' | transloco)
+      : ('admin.clientUser.serviceDialog.titleCreate' | transloco)
+  }}
+</h2>
 
 <mat-dialog-content>
   @if (lookupsLoading()) {
@@ -8,7 +14,7 @@
   } @else {
     <form class="grid gap-4" [formGroup]="form">
       <mat-form-field appearance="outline">
-        <mat-label>Kategoriya</mat-label>
+        <mat-label>{{ 'admin.clientUser.serviceDialog.fields.category' | transloco }}</mat-label>
         <mat-select formControlName="sp_advice_category_id">
           @for (category of categories(); track category.id) {
             <mat-option [value]="category.id">
@@ -17,12 +23,12 @@
           }
         </mat-select>
         <mat-error *ngIf="form.get('sp_advice_category_id')?.hasError('required')">
-          Kategoriya majburiy
+          {{ 'admin.clientUser.serviceDialog.validation.categoryRequired' | transloco }}
         </mat-error>
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>Xizmat</mat-label>
+        <mat-label>{{ 'admin.clientUser.serviceDialog.fields.service' | transloco }}</mat-label>
         <mat-select formControlName="sp_advice_service_id">
           @for (service of services(); track service.id) {
             <mat-option [value]="service.id">
@@ -31,24 +37,24 @@
           }
         </mat-select>
         <mat-error *ngIf="form.get('sp_advice_service_id')?.hasError('required')">
-          Xizmat majburiy
+          {{ 'admin.clientUser.serviceDialog.validation.serviceRequired' | transloco }}
         </mat-error>
       </mat-form-field>
 
       <div class="grid gap-4 md:grid-cols-2">
         <mat-form-field appearance="outline">
-          <mat-label>Minimal narx</mat-label>
+          <mat-label>{{ 'admin.clientUser.serviceDialog.fields.priceFrom' | transloco }}</mat-label>
           <input matInput type="number" min="0" formControlName="price_from" />
           <mat-error *ngIf="form.get('price_from')?.hasError('required')">
-            Minimal narx kiritilishi kerak
+            {{ 'admin.clientUser.serviceDialog.validation.priceFromRequired' | transloco }}
           </mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Maksimal narx</mat-label>
+          <mat-label>{{ 'admin.clientUser.serviceDialog.fields.priceTo' | transloco }}</mat-label>
           <input matInput type="number" min="0" formControlName="price_to" />
           <mat-error *ngIf="form.get('price_to')?.hasError('required')">
-            Maksimal narx kiritilishi kerak
+            {{ 'admin.clientUser.serviceDialog.validation.priceToRequired' | transloco }}
           </mat-error>
         </mat-form-field>
       </div>
@@ -57,7 +63,9 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button mat-button type="button" (click)="close()" [disabled]="isSaving()">Bekor qilish</button>
+  <button mat-button type="button" (click)="close()" [disabled]="isSaving()">
+    {{ 'admin.common.actions.cancel' | transloco }}
+  </button>
   <button
     mat-flat-button
     color="primary"
@@ -68,7 +76,11 @@
     @if (isSaving()) {
       <mat-spinner diameter="20"></mat-spinner>
     } @else {
-      {{ isUpdate ? 'Yangilash' : 'Saqlash' }}
+      {{
+        isUpdate
+          ? ('admin.common.actions.update' | transloco)
+          : ('admin.common.actions.save' | transloco)
+      }}
     }
   </button>
 </mat-dialog-actions>

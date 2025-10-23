@@ -1,10 +1,11 @@
-﻿import { Component, inject } from '@angular/core'
+import { Component, inject } from '@angular/core'
 import { ActivatedRoute, Router } from '@angular/router'
 import { MaterialGridComponent, GridServiceMaterial, IColumn } from 'app/shared'
+import { TranslocoService } from '@ngneat/transloco'
 import { IClientUser } from './common/client-user.model'
 import { ClientUserGridService } from './common/client-user.service'
-import { ModerationType, ModerationTypeLabel } from 'app/shared/enums/moderation-type.enum'
-import { UserRole, UserRoleLabel } from 'app/shared/enums/user-role.enum'
+import { ModerationType } from 'app/shared/enums/moderation-type.enum'
+import { UserRole } from 'app/shared/enums/user-role.enum'
 
 @Component({
   selector: 'app-client-user',
@@ -19,53 +20,56 @@ import { UserRole, UserRoleLabel } from 'app/shared/enums/user-role.enum'
   ],
 })
 export class ClientUserComponent {
-  private $serviceGrid = inject(ClientUserGridService)
-  private router = inject(Router)
-  private route = inject(ActivatedRoute)
+  private readonly serviceGrid = inject(ClientUserGridService)
+  private readonly router = inject(Router)
+  private readonly route = inject(ActivatedRoute)
+  private readonly transloco = inject(TranslocoService)
 
-  moderationTypeLabels = ModerationTypeLabel
-  moderationType: { label: string; value: ModerationType }[] = Object.entries(ModerationType).map(
-    ([key, value]) => ({ label: this.moderationTypeLabels[key], value }),
-  )
+  readonly title = 'admin.clientUser.title'
+
+  readonly moderationOptions = Object.values(ModerationType).map((value) => ({
+    value,
+    label: this.transloco.translate(`admin.clientUser.moderation.${value}`),
+  }))
 
   readonly roleOptions = Object.values(UserRole).map((value) => ({
     value,
-    label: UserRoleLabel[value],
+    label: this.transloco.translate(`admin.clientUser.roles.${value}`),
   }))
 
-  columns: IColumn[] = [
+  readonly columns: IColumn[] = [
     {
       field: 'fullname',
-      header: 'F.I.Sh',
+      header: 'admin.clientUser.columns.fullname',
       is_filter: true,
     },
     {
       field: 'phone',
-      header: 'Telefon',
+      header: 'admin.clientUser.columns.phone',
       is_filter: true,
     },
     {
       field: 'email',
-      header: 'Email',
+      header: 'admin.clientUser.columns.email',
       is_filter: true,
     },
     {
       field: 'role',
-      header: 'Rol',
+      header: 'admin.clientUser.columns.role',
       is_filter: true,
       filterType: 'select',
       filterOptions: this.roleOptions,
     },
     {
       field: 'moderation_type',
-      header: 'Moderatsiya',
+      header: 'admin.clientUser.columns.moderation',
       is_filter: true,
       filterType: 'select',
-      filterOptions: this.moderationType,
+      filterOptions: this.moderationOptions,
     },
     {
       field: 'balance',
-      header: 'Balans',
+      header: 'admin.clientUser.columns.balance',
       is_filter: true,
     },
   ]

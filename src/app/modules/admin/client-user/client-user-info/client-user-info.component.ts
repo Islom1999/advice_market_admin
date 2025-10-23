@@ -33,20 +33,17 @@ import {
   IClientUserUpdateDto,
 } from '../common/client-user.model'
 import { ClientUserService } from '../common/client-user.service'
-import { ModerationType, ModerationTypeLabel } from 'app/shared/enums/moderation-type.enum'
-import { UserRole, UserRoleLabel } from 'app/shared/enums/user-role.enum'
-import { OrderType, OrderTypeLabel } from 'app/shared/enums/order-type.enum'
+import { ModerationType } from 'app/shared/enums/moderation-type.enum'
+import { UserRole } from 'app/shared/enums/user-role.enum'
+import { OrderType } from 'app/shared/enums/order-type.enum'
 import { ServerEventHistoryService } from 'app/modules/admin/server-event-history/common/server-event-history.service'
 import { IServerEventHistory } from 'app/modules/admin/server-event-history/common/server-event-history.model'
-import { HistoryTypeLabel } from 'app/shared/enums/history-type.enum'
 import { TransactionsService } from 'app/modules/admin/transactions/common/transactions.service'
 import { ITransaction } from 'app/modules/admin/transactions/common/transactions.model'
-import { PaymentProviderLabel } from 'app/shared/enums/payment-provider.enum'
-import { TransactionStatusLabel } from 'app/shared/enums/transaction-status.enum'
 import { ClientUserServiceDialogComponent } from './client-user-service-dialog/client-user-service-dialog.component'
 import { ClientUserDocumentDialogComponent } from './client-user-document-dialog/client-user-document-dialog.component'
 import { JsonToObjPipe } from '../../server-event-history/common/json-to-obj.pipe'
-import { TranslocoPipe } from '@ngneat/transloco'
+import { TranslocoPipe, TranslocoService } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-client-user-info',
@@ -82,6 +79,7 @@ export class ClientUserInfoComponent {
   private clientUserService = inject(ClientUserService)
   private serverEventHistoryService = inject(ServerEventHistoryService)
   private transactionsService = inject(TransactionsService)
+  private transloco = inject(TranslocoService)
   private dialog = inject(MatDialog)
 
   private userId = signal<string | null>(null)
@@ -116,21 +114,21 @@ export class ClientUserInfoComponent {
 
   readonly moderationOptions = Object.values(ModerationType).map((value) => ({
     value,
-    label: ModerationTypeLabel[value],
+    label: this.translateModeration(String(value)),
   }))
   readonly roleOptions = Object.values(UserRole).map((value) => ({
     value,
-    label: UserRoleLabel[value],
+    label: this.translateRole(String(value)),
   }))
 
-  readonly getModerationLabel = (value: ModerationType | null | undefined) =>
-    value ? (ModerationTypeLabel[value as ModerationType] ?? value) : '-'
+  readonly getModerationLabel = (value: ModerationType | string | null | undefined) =>
+    value ? this.translateModeration(String(value)) : '-'
 
-  readonly getRoleLabel = (value: UserRole | null | undefined) =>
-    value ? (UserRoleLabel[value as UserRole] ?? value) : '-'
+  readonly getRoleLabel = (value: UserRole | string | null | undefined) =>
+    value ? this.translateRole(String(value)) : '-'
 
   readonly getOrderTypeLabel = (value: OrderType | string | null | undefined) =>
-    value ? (OrderTypeLabel[value as OrderType] ?? value) : '-'
+    value ? this.translateOrderType(String(value)) : '-'
 
   readonly services = computed<IClientAdviceService[]>(
     () => this.user()?.client_advice_service ?? [],
@@ -218,7 +216,7 @@ export class ClientUserInfoComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.showMessage("Foydalanuvchi ma'lumotlari yangilandi")
+          this.showMessage(this.translate('admin.clientUser.messages.profileUpdated'))
           this.profileForm.markAsPristine()
           this.loadUser(this.userId()!, {
             keepLoader: true,
@@ -229,7 +227,7 @@ export class ClientUserInfoComponent {
         },
         error: (error) => {
           console.error(error)
-          this.showMessage("Ma'lumotlarni yangilashda xatolik yuz berdi", true)
+          this.showMessage(this.translate('admin.clientUser.messages.profileUpdateError'), true)
           this.isSaving.set(false)
         },
       })
@@ -244,7 +242,7 @@ export class ClientUserInfoComponent {
     const amount = typeof rawValue === 'number' ? rawValue : Number(rawValue ?? 0)
 
     if (!amount || Number.isNaN(amount) || amount <= 0) {
-      this.showMessage("Iltimos, balans uchun to'g'ri summani kiriting", true)
+      this.showMessage(this.translate('admin.clientUser.messages.invalidBalanceAmount'), true)
       return
     }
 
@@ -259,7 +257,9 @@ export class ClientUserInfoComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
-          this.showMessage(response.message ?? 'Balans yangilandi')
+          const successMessage =
+            response.message || this.translate('admin.clientUser.messages.balanceUpdated')
+          this.showMessage(successMessage)
           this.balanceForm.reset()
           this.loadUser(this.userId()!, {
             keepLoader: true,
@@ -270,7 +270,7 @@ export class ClientUserInfoComponent {
         },
         error: (error) => {
           console.error(error)
-          this.showMessage("Balans qo'shishda xatolik yuz berdi", true)
+          this.showMessage(this.translate('admin.clientUser.messages.balanceUpdateError'), true)
           this.isAddingBalance.set(false)
         },
       })
@@ -291,7 +291,7 @@ export class ClientUserInfoComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => {
         if (result === 'created' && this.userId()) {
-          this.showMessage("Xizmat muvaffaqiyatli qo'shildi")
+          this.showMessage(this.translate('admin.clientUser.messages.serviceCreated'))
           this.loadUser(this.userId()!, {
             keepLoader: true,
             refreshOrders: false,
@@ -317,7 +317,7 @@ export class ClientUserInfoComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => {
         if (result === 'updated' && this.userId()) {
-          this.showMessage("Xizmat ma'lumotlari yangilandi")
+          this.showMessage(this.translate('admin.clientUser.messages.serviceUpdated'))
           this.loadUser(this.userId()!, {
             keepLoader: true,
             refreshOrders: false,
@@ -339,7 +339,7 @@ export class ClientUserInfoComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.showMessage("Xizmat o'chirildi")
+          this.showMessage(this.translate('admin.clientUser.messages.serviceDeleted'))
           if (this.userId()) {
             this.loadUser(this.userId()!, {
               keepLoader: true,
@@ -354,7 +354,7 @@ export class ClientUserInfoComponent {
         error: (error) => {
           console.error(error)
           this.deletingServiceId.set(null)
-          this.showMessage("Xizmatni o'chirishda xatolik yuz berdi", true)
+          this.showMessage(this.translate('admin.clientUser.messages.serviceDeleteError'), true)
         },
       })
   }
@@ -374,7 +374,7 @@ export class ClientUserInfoComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => {
         if (result === 'created' && this.userId()) {
-          this.showMessage("Hujjat muvaffaqiyatli qo'shildi")
+          this.showMessage(this.translate('admin.clientUser.messages.documentCreated'))
           this.loadUser(this.userId()!, {
             keepLoader: true,
             refreshOrders: false,
@@ -400,7 +400,7 @@ export class ClientUserInfoComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => {
         if (result === 'updated' && this.userId()) {
-          this.showMessage("Hujjat ma'lumotlari yangilandi")
+          this.showMessage(this.translate('admin.clientUser.messages.documentUpdated'))
           this.loadUser(this.userId()!, {
             keepLoader: true,
             refreshOrders: false,
@@ -422,7 +422,7 @@ export class ClientUserInfoComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.showMessage("Hujjat o'chirildi")
+          this.showMessage(this.translate('admin.clientUser.messages.documentDeleted'))
           if (this.userId()) {
             this.loadUser(this.userId()!, {
               keepLoader: true,
@@ -437,14 +437,14 @@ export class ClientUserInfoComponent {
         error: (error) => {
           console.error(error)
           this.deletingDocumentId.set(null)
-          this.showMessage("Hujjatni o'chirishda xatolik yuz berdi", true)
+          this.showMessage(this.translate('admin.clientUser.messages.documentDeleteError'), true)
         },
       })
   }
 
   openGeneratedDocument(document: IClientGenerateDocument) {
     if (!document?.file_id) {
-      this.showMessage('Hujjat fayli topilmadi', true)
+      this.showMessage(this.translate('admin.clientUser.messages.documentFileMissing'), true)
       return
     }
 
@@ -455,7 +455,7 @@ export class ClientUserInfoComponent {
       window.open(fileUrl, '_blank', 'noopener')
     } catch (error) {
       console.error(error)
-      this.showMessage('Hujjatni ochishda xatolik yuz berdi', true)
+      this.showMessage(this.translate('admin.clientUser.messages.documentOpenError'), true)
     }
   }
 
@@ -538,7 +538,7 @@ export class ClientUserInfoComponent {
         },
         error: (error) => {
           console.error(error)
-          this.showMessage("Foydalanuvchi ma'lumotlarini yuklab bo'lmadi", true)
+          this.showMessage(this.translate('admin.clientUser.messages.userLoadError'), true)
           this.isLoading.set(false)
           this.isSaving.set(false)
           this.isAddingBalance.set(false)
@@ -574,7 +574,7 @@ export class ClientUserInfoComponent {
           this.orders.set([])
           this.ordersTotal.set(0)
           this.ordersLoading.set(false)
-          this.showMessage('Buyurtmalarni yuklashda xatolik yuz berdi', true)
+          this.showMessage(this.translate('admin.clientUser.messages.ordersLoadError'), true)
         },
       })
   }
@@ -602,7 +602,6 @@ export class ClientUserInfoComponent {
           this.histories.set(
             (response.data ?? []).map((item) => ({
               ...item,
-              history_type_label: HistoryTypeLabel[item.history_type] ?? item.history_type,
               value:
                 item?.value && typeof item.value === 'object'
                   ? JSON.stringify(item.value)
@@ -618,7 +617,7 @@ export class ClientUserInfoComponent {
           this.histories.set([])
           this.historiesTotal.set(0)
           this.historiesLoading.set(false)
-          this.showMessage('Server tarixini yuklashda xatolik yuz berdi', true)
+          this.showMessage(this.translate('admin.clientUser.messages.historyLoadError'), true)
         },
       })
   }
@@ -646,8 +645,6 @@ export class ClientUserInfoComponent {
           this.transactions.set(
             (response.data ?? []).map((item) => ({
               ...item,
-              provider_label: PaymentProviderLabel[item.provider] ?? item.provider,
-              status_label: TransactionStatusLabel[item.status] ?? item.status,
             })),
           )
           this.transactionsTotal.set(response.count ?? 0)
@@ -659,7 +656,7 @@ export class ClientUserInfoComponent {
           this.transactions.set([])
           this.transactionsTotal.set(0)
           this.transactionsLoading.set(false)
-          this.showMessage('Tranzaksiyalarni yuklashda xatolik yuz berdi', true)
+          this.showMessage(this.translate('admin.clientUser.messages.transactionsLoadError'), true)
         },
       })
   }
@@ -690,8 +687,43 @@ export class ClientUserInfoComponent {
     return Number.isNaN(parsed) ? undefined : parsed
   }
 
+  private translate(key: string, params?: Record<string, unknown>) {
+    return this.transloco.translate(key, params)
+  }
+
+  private translateEnum(prefix: string, value: string) {
+    if (!value) return ''
+    const key = `${prefix}.${value}`
+    const translated = this.translate(key)
+    return translated === key ? value : translated
+  }
+
+  private translateModeration(value: string) {
+    return this.translateEnum('admin.clientUser.moderation', value)
+  }
+
+  private translateRole(value: string) {
+    return this.translateEnum('admin.clientUser.roles', value)
+  }
+
+  private translateOrderType(value: string) {
+    return this.translateEnum('admin.clientUser.orders.types', value)
+  }
+
+  private translateHistoryType(value: string) {
+    return this.translateEnum('admin.clientUser.history.types', value)
+  }
+
+  private translateProvider(value: string) {
+    return this.translateEnum('admin.clientUser.transactions.providers', value)
+  }
+
+  private translateTransactionStatus(value: string) {
+    return this.translateEnum('admin.clientUser.transactions.statuses', value)
+  }
+
   private showMessage(message: string, isError = false) {
-    this.snackBar.open(message, 'Yopish', {
+    this.snackBar.open(message, this.translate('admin.common.actions.close'), {
       duration: isError ? 4000 : 2500,
       panelClass: isError ? ['snackbar-error'] : ['snackbar-success'],
     })

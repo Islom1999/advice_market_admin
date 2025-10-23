@@ -1,12 +1,16 @@
-<app-wrapper-basic [title]="user()?.fullname ?? 'Foydalanuvchi ma\'lumotlari'">
+<app-wrapper-basic
+  [title]="user()?.fullname || ('admin.clientUser.info.title' | transloco)"
+>
   <div body>
     <div class="flex items-center gap-3 mb-4">
       <button mat-button color="primary" (click)="navigateBack()">
         <mat-icon>arrow_back</mat-icon>
-        Orqaga
+        {{ 'admin.common.actions.back' | transloco }}
       </button>
       @if (user(); as userData) {
-        <span class="text-xs text-gray-500">ID: {{ userData.id }}</span>
+        <span class="text-xs text-gray-500"
+          >{{ 'admin.clientUser.info.labels.id' | transloco }}: {{ userData.id }}</span
+        >
       }
     </div>
 
@@ -19,65 +23,84 @@
         <div class="grid gap-6 mb-8 xl:grid-cols-[2fr_1fr]">
           <mat-card>
             <mat-card-header>
-              <mat-card-title>Umumiy ma'lumot</mat-card-title>
+              <mat-card-title>
+                {{ 'admin.clientUser.info.general.title' | transloco }}
+              </mat-card-title>
             </mat-card-header>
             <mat-card-content>
               <div class="grid gap-4 md:grid-cols-2">
                 <div>
-                  <p class="text-xs uppercase tracking-wide text-gray-500">F.I.Sh</p>
+                  <p class="text-xs uppercase tracking-wide text-gray-500">
+                    {{ 'admin.clientUser.labels.fullname' | transloco }}
+                  </p>
                   <p class="text-base font-medium">{{ userData.fullname || '-' }}</p>
                 </div>
                 <div>
-                  <p class="text-xs uppercase tracking-wide text-gray-500">Telefon</p>
+                  <p class="text-xs uppercase tracking-wide text-gray-500">
+                    {{ 'admin.clientUser.labels.phone' | transloco }}
+                  </p>
                   <p class="text-base font-medium">{{ userData.phone || '-' }}</p>
                 </div>
                 <div>
-                  <p class="text-xs uppercase tracking-wide text-gray-500">Rol</p>
+                  <p class="text-xs uppercase tracking-wide text-gray-500">
+                    {{ 'admin.clientUser.labels.role' | transloco }}
+                  </p>
                   <p class="text-base font-medium">{{ getRoleLabel(userData.role) }}</p>
                 </div>
                 <div>
-                  <p class="text-xs uppercase tracking-wide text-gray-500">Moderatsiya</p>
+                  <p class="text-xs uppercase tracking-wide text-gray-500">
+                    {{ 'admin.clientUser.labels.moderation' | transloco }}
+                  </p>
                   <p class="text-base font-medium">
                     {{ getModerationLabel(userData.moderation_type) }}
                   </p>
                 </div>
               </div>
 
-              <h3 class="text-base font-semibold mt-6 mb-3">Ma'lumotlarni yangilash</h3>
+              <h3 class="text-base font-semibold mt-6 mb-3">
+                {{ 'admin.clientUser.info.update.title' | transloco }}
+              </h3>
               <form
                 class="grid gap-4 md:grid-cols-2"
                 [formGroup]="profileForm"
                 (ngSubmit)="submitProfile()"
               >
                 <mat-form-field appearance="outline">
-                  <mat-label>Ism Familiya</mat-label>
+                  <mat-label>{{ 'admin.clientUser.labels.fullname' | transloco }}</mat-label>
                   <input
                     matInput
                     type="text"
                     formControlName="fullname"
-                    placeholder="Eshmatov Toshmat"
+                    [placeholder]="'admin.clientUser.placeholders.fullname' | transloco"
                   />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Telefon</mat-label>
-                  <input matInput type="tel" formControlName="phone" placeholder="99 123 45 67" />
+                  <mat-label>{{ 'admin.clientUser.labels.phone' | transloco }}</mat-label>
+                  <input
+                    matInput
+                    type="tel"
+                    formControlName="phone"
+                    [placeholder]="'admin.clientUser.placeholders.phone' | transloco"
+                  />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Email</mat-label>
+                  <mat-label>{{ 'admin.clientUser.labels.email' | transloco }}</mat-label>
                   <input matInput type="email" formControlName="email" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>PINFL</mat-label>
+                  <mat-label>{{ 'admin.clientUser.labels.pinfl' | transloco }}</mat-label>
                   <input matInput formControlName="pinfl" />
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Moderatsiya holati</mat-label>
+                  <mat-label>{{ 'admin.clientUser.labels.moderationStatus' | transloco }}</mat-label>
                   <mat-select formControlName="moderation_type">
-                    <mat-option [value]="null">Tanlanmagan</mat-option>
+                    <mat-option [value]="null">
+                      {{ 'admin.clientUser.select.none' | transloco }}
+                    </mat-option>
                     @for (item of moderationOptions; track item.value) {
                       <mat-option [value]="item.value">{{ item.label }}</mat-option>
                     }
@@ -85,9 +108,11 @@
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Rol</mat-label>
+                  <mat-label>{{ 'admin.clientUser.labels.role' | transloco }}</mat-label>
                   <mat-select formControlName="role">
-                    <mat-option [value]="null">Tanlanmagan</mat-option>
+                    <mat-option [value]="null">
+                      {{ 'admin.clientUser.select.none' | transloco }}
+                    </mat-option>
                     @for (item of roleOptions; track item.value) {
                       <mat-option [value]="item.value">{{ item.label }}</mat-option>
                     }
@@ -95,12 +120,12 @@
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Description</mat-label>
+                  <mat-label>{{ 'admin.clientUser.labels.description' | transloco }}</mat-label>
                   <textarea matInput formControlName="description"></textarea>
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Experience</mat-label>
+                  <mat-label>{{ 'admin.clientUser.labels.experience' | transloco }}</mat-label>
                   <textarea matInput formControlName="experience"></textarea>
                 </mat-form-field>
 
@@ -118,7 +143,7 @@
                     } @else {
                       <mat-icon>save</mat-icon>
                     }
-                    Saqlash
+                    {{ 'admin.common.actions.save' | transloco }}
                   </button>
                 </div>
               </form>
@@ -127,14 +152,17 @@
 
           <mat-card>
             <mat-card-header>
-              <mat-card-title>Balans</mat-card-title>
+              <mat-card-title>{{ 'admin.clientUser.balance.title' | transloco }}</mat-card-title>
             </mat-card-header>
             <mat-card-content>
               <div class="flex flex-col gap-3">
                 <div>
-                  <p class="text-xs uppercase tracking-wide text-gray-500">Joriy balans</p>
+                  <p class="text-xs uppercase tracking-wide text-gray-500">
+                    {{ 'admin.clientUser.balance.current' | transloco }}
+                  </p>
                   <p class="text-2xl font-semibold">
-                    {{ userData.balance ?? 0 | number: '1.0-0' }} so'm
+                    {{ userData.balance ?? 0 | number: '1.0-0' }}
+                    {{ 'admin.clientUser.balance.currency' | transloco }}
                   </p>
                 </div>
 
@@ -144,7 +172,7 @@
                   (ngSubmit)="submitBalance()"
                 >
                   <mat-form-field appearance="outline">
-                    <mat-label>Qo'shiladigan summa</mat-label>
+                    <mat-label>{{ 'admin.clientUser.balance.amount' | transloco }}</mat-label>
                     <input matInput type="number" min="1" formControlName="balance" />
                   </mat-form-field>
                   <button
@@ -158,7 +186,7 @@
                     } @else {
                       <mat-icon>add</mat-icon>
                     }
-                    Balansni to'ldirish
+                    {{ 'admin.clientUser.balance.actions.topUp' | transloco }}
                   </button>
                 </form>
               </div>
@@ -168,11 +196,11 @@
 
         <mat-card>
           <mat-card-header>
-            <mat-card-title>Xizmatlar va hujjatlar</mat-card-title>
+            <mat-card-title>{{ 'admin.clientUser.sections.servicesAndDocuments' | transloco }}</mat-card-title>
           </mat-card-header>
           <mat-card-content>
             <mat-tab-group>
-              <mat-tab label="Xizmatlar">
+              <mat-tab label="{{ 'admin.clientUser.tabs.services' | transloco }}">
                 <div class="flex justify-end mb-3">
                   <button
                     mat-flat-button
@@ -182,7 +210,7 @@
                     [disabled]="isLoading()"
                   >
                     <mat-icon>add</mat-icon>
-                    Xizmat qo'shish
+                    {{ 'admin.clientUser.services.actions.add' | transloco }}
                   </button>
                 </div>
                 @if (services().length) {
@@ -193,7 +221,7 @@
                       class="mat-elevation-z1 w-full min-w-[520px]"
                     >
                       <ng-container matColumnDef="service">
-                        <th mat-header-cell *matHeaderCellDef>Xizmat</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.services.columns.service' | transloco }}</th>
                         <td mat-cell *matCellDef="let item">
                           {{
                             item.sp_advice_service?.name_uz ||
@@ -204,7 +232,7 @@
                       </ng-container>
 
                       <ng-container matColumnDef="category">
-                        <th mat-header-cell *matHeaderCellDef>Kategoriya</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.services.columns.category' | transloco }}</th>
                         <td mat-cell *matCellDef="let item">
                           {{
                             item.sp_advice_category?.name_uz ||
@@ -215,15 +243,15 @@
                       </ng-container>
 
                       <ng-container matColumnDef="price">
-                        <th mat-header-cell *matHeaderCellDef>Narx oralig'i</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.services.columns.priceRange' | transloco }}</th>
                         <td mat-cell *matCellDef="let item">
                           {{ item.price_from | number: '1.0-0' }} -
-                          {{ item.price_to | number: '1.0-0' }} so'm
+                          {{ item.price_to | number: '1.0-0' }} {{ 'admin.clientUser.balance.currency' | transloco }}
                         </td>
                       </ng-container>
 
                       <ng-container matColumnDef="actions">
-                        <th mat-header-cell *matHeaderCellDef class="text-right">Amallar</th>
+                        <th mat-header-cell *matHeaderCellDef class="text-right">{{ 'admin.clientUser.labels.actions' | transloco }}</th>
                         <td mat-cell *matCellDef="let item" class="text-right">
                           <div class="flex justify-end gap-2">
                             <button
@@ -259,7 +287,7 @@
                     </table>
                   </div>
                 } @else {
-                  <p class="py-6 text-sm text-gray-500">Xizmatlar topilmadi.</p>
+                  <p class="py-6 text-sm text-gray-500">{{ 'admin.clientUser.services.empty' | transloco }}</p>
                 }
               </mat-tab>
 
@@ -273,7 +301,7 @@
                     [disabled]="isLoading()"
                   >
                     <mat-icon>add</mat-icon>
-                    Hujjat qo'shish
+                    {{ 'admin.clientUser.documents.actions.add' | transloco }}
                   </button>
                 </div>
                 @if (uploadedDocuments().length) {
@@ -284,26 +312,26 @@
                       class="mat-elevation-z1 w-full min-w-[520px]"
                     >
                       <ng-container matColumnDef="title">
-                        <th mat-header-cell *matHeaderCellDef>Sarlavha</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.documents.columns.title' | transloco }}</th>
                         <td mat-cell *matCellDef="let doc">{{ doc.title }}</td>
                       </ng-container>
 
                       <ng-container matColumnDef="description">
-                        <th mat-header-cell *matHeaderCellDef>Tavsif</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.documents.columns.description' | transloco }}</th>
                         <td mat-cell *matCellDef="let doc">
                           {{ doc.description || '-' }}
                         </td>
                       </ng-container>
 
                       <ng-container matColumnDef="file">
-                        <th mat-header-cell *matHeaderCellDef>Fayl</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.documents.columns.file' | transloco }}</th>
                         <td mat-cell *matCellDef="let doc">
                           {{ doc.file?.file_orginal_name || doc.file_id }}
                         </td>
                       </ng-container>
 
                       <ng-container matColumnDef="actions">
-                        <th mat-header-cell *matHeaderCellDef class="text-right">Amallar</th>
+                        <th mat-header-cell *matHeaderCellDef class="text-right">{{ 'admin.clientUser.labels.actions' | transloco }}</th>
                         <td mat-cell *matCellDef="let doc" class="text-right">
                           <div class="flex justify-end gap-2">
                             <button
@@ -339,11 +367,11 @@
                     </table>
                   </div>
                 } @else {
-                  <p class="py-6 text-sm text-gray-500">Hujjatlar topilmadi.</p>
+                  <p class="py-6 text-sm text-gray-500">{{ 'admin.clientUser.documents.empty' | transloco }}</p>
                 }
               </mat-tab>
 
-              <mat-tab label="Generatsiya qilingan hujjatlar">
+              <mat-tab label="{{ 'admin.clientUser.tabs.generatedDocuments' | transloco }}">
                 @if (generatedDocuments().length) {
                   <div class="overflow-auto">
                     <table
@@ -352,35 +380,35 @@
                       class="mat-elevation-z1 w-full min-w-[640px]"
                     >
                       <ng-container matColumnDef="title">
-                        <th mat-header-cell *matHeaderCellDef>Hujjat</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.labels.document' | transloco }}</th>
                         <td mat-cell *matCellDef="let doc">
                           {{ doc.sp_document?.name_uz || doc.sp_document?.name_uz || 'Hujjat' }}
                         </td>
                       </ng-container>
 
                       <ng-container matColumnDef="type">
-                        <th mat-header-cell *matHeaderCellDef>Fayl turi</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.documents.columns.fileType' | transloco }}</th>
                         <td mat-cell *matCellDef="let doc">
                           {{ doc.file_type || '-' }}
                         </td>
                       </ng-container>
 
                       <ng-container matColumnDef="file">
-                        <th mat-header-cell *matHeaderCellDef>Fayl ID</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.documents.columns.fileId' | transloco }}</th>
                         <td mat-cell *matCellDef="let doc">
                           {{ doc.file_id }}
                         </td>
                       </ng-container>
 
                       <ng-container matColumnDef="updated_at">
-                        <th mat-header-cell *matHeaderCellDef>Fayl ID</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.documents.columns.fileId' | transloco }}</th>
                         <td mat-cell *matCellDef="let doc">
                           {{ doc.updated_at | date: 'dd.MM.yyyy HH:mm' }}
                         </td>
                       </ng-container>
 
                       <ng-container matColumnDef="actions">
-                        <th mat-header-cell *matHeaderCellDef class="text-right">Amallar</th>
+                        <th mat-header-cell *matHeaderCellDef class="text-right">{{ 'admin.clientUser.labels.actions' | transloco }}</th>
                         <td mat-cell *matCellDef="let doc" class="text-right">
                           <button
                             mat-stroked-button
@@ -390,7 +418,7 @@
                             [disabled]="!canPreviewGeneratedDocument(doc)"
                           >
                             <mat-icon class="mr-2">picture_as_pdf</mat-icon>
-                            Ko'rish
+                            {{ 'admin.common.actions.view' | transloco }}
                           </button>
                         </td>
                       </ng-container>
@@ -404,12 +432,12 @@
                   </div>
                 } @else {
                   <p class="py-6 text-sm text-gray-500">
-                    Generatsiya qilingan hujjatlar mavjud emas.
+                    {{ 'admin.clientUser.generatedDocuments.empty' | transloco }}
                   </p>
                 }
               </mat-tab>
 
-              <mat-tab label="Buyurtmalar">
+              <mat-tab label="{{ 'admin.clientUser.tabs.orders' | transloco }}">
                 @if (ordersLoading()) {
                   <div class="flex justify-center py-6">
                     <mat-spinner diameter="32"></mat-spinner>
@@ -422,21 +450,21 @@
                       class="mat-elevation-z1 w-full min-w-[640px]"
                     >
                       <ng-container matColumnDef="order_type">
-                        <th mat-header-cell *matHeaderCellDef>Buyurtma turi</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.orders.columns.orderType' | transloco }}</th>
                         <td mat-cell *matCellDef="let order">
                           {{ getOrderTypeLabel(order.order_type) }}
                         </td>
                       </ng-container>
 
                       <ng-container matColumnDef="price">
-                        <th mat-header-cell *matHeaderCellDef>Summasi</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.labels.sum' | transloco }}</th>
                         <td mat-cell *matCellDef="let order">
-                          {{ order.price | number: '1.0-0' }} so'm
+                          {{ order.price | number: '1.0-0' }} {{ 'admin.clientUser.balance.currency' | transloco }}
                         </td>
                       </ng-container>
 
                       <ng-container matColumnDef="document">
-                        <th mat-header-cell *matHeaderCellDef>Hujjat</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.labels.document' | transloco }}</th>
                         <td mat-cell *matCellDef="let order">
                           @if (order.sp_document_id) {
                             <span>Doc ID: {{ order.sp_document_id }}</span>
@@ -449,14 +477,14 @@
                       </ng-container>
 
                       <ng-container matColumnDef="premium">
-                        <th mat-header-cell *matHeaderCellDef>Premium</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.labels.premium' | transloco }}</th>
                         <td mat-cell *matCellDef="let order">
                           {{ order.sp_premium_plan_id || '-' }}
                         </td>
                       </ng-container>
 
                       <ng-container matColumnDef="created_at">
-                        <th mat-header-cell *matHeaderCellDef>Sana</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.labels.date' | transloco }}</th>
                         <td mat-cell *matCellDef="let order">
                           {{ order.created_at | date: 'dd.MM.yyyy HH:mm' }}
                         </td>
@@ -477,7 +505,7 @@
                     (page)="onOrdersPageChange($event)"
                   ></mat-paginator>
                 } @else {
-                  <p class="py-6 text-sm text-gray-500">Buyurtmalar topilmadi.</p>
+                  <p class="py-6 text-sm text-gray-500">{{ 'admin.clientUser.orders.empty' | transloco }}</p>
                 }
               </mat-tab>
 
@@ -494,21 +522,21 @@
                       class="mat-elevation-z1 w-full min-w-[720px]"
                     >
                       <ng-container matColumnDef="history_type_label">
-                        <th mat-header-cell *matHeaderCellDef>Tarix turi</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.history.columns.type' | transloco }}</th>
                         <td mat-cell *matCellDef="let item">
                           {{ item.history_type_label || '-' }}
                         </td>
                       </ng-container>
 
                       <ng-container matColumnDef="key">
-                        <th mat-header-cell *matHeaderCellDef>Kalit</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.labels.key' | transloco }}</th>
                         <td mat-cell *matCellDef="let item">
                           {{ item.key || '-' }}
                         </td>
                       </ng-container>
 
                       <ng-container matColumnDef="value">
-                        <th mat-header-cell *matHeaderCellDef>Qiymat</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.labels.value' | transloco }}</th>
                         <td mat-cell *matCellDef="let item">
                           <span class="whitespace-pre-wrap break-words">
                             {{ item['key'] | transloco: (item['value'] | appJsonToObj) }}
@@ -517,7 +545,7 @@
                       </ng-container>
 
                       <ng-container matColumnDef="created_at">
-                        <th mat-header-cell *matHeaderCellDef>Yaratilgan</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.labels.createdAt' | transloco }}</th>
                         <td mat-cell *matCellDef="let item">
                           {{ item.created_at | date: 'dd.MM.yyyy HH:mm' }}
                         </td>
@@ -538,11 +566,11 @@
                     (page)="onHistoriesPageChange($event)"
                   ></mat-paginator>
                 } @else {
-                  <p class="py-6 text-sm text-gray-500">Server voqealar tarixi topilmadi.</p>
+                  <p class="py-6 text-sm text-gray-500">{{ 'admin.clientUser.history.empty' | transloco }}</p>
                 }
               </mat-tab>
 
-              <mat-tab label="Tranzaksiyalar">
+              <mat-tab label="{{ 'admin.clientUser.tabs.transactions' | transloco }}">
                 @if (transactionsLoading()) {
                   <div class="flex justify-center py-6">
                     <mat-spinner diameter="32"></mat-spinner>
@@ -555,35 +583,35 @@
                       class="mat-elevation-z1 w-full min-w-[720px]"
                     >
                       <ng-container matColumnDef="trans_id">
-                        <th mat-header-cell *matHeaderCellDef>ID</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.labels.id' | transloco }}</th>
                         <td mat-cell *matCellDef="let item">
                           {{ item.trans_id || '-' }}
                         </td>
                       </ng-container>
 
                       <ng-container matColumnDef="provider_label">
-                        <th mat-header-cell *matHeaderCellDef>Provayder</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.transactions.columns.provider' | transloco }}</th>
                         <td mat-cell *matCellDef="let item">
                           {{ item.provider_label || '-' }}
                         </td>
                       </ng-container>
 
                       <ng-container matColumnDef="amount">
-                        <th mat-header-cell *matHeaderCellDef>Miqdor</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.labels.amount' | transloco }}</th>
                         <td mat-cell *matCellDef="let item">
-                          {{ item.amount | number: '1.0-0' }} so'm
+                          {{ item.amount | number: '1.0-0' }} {{ 'admin.clientUser.balance.currency' | transloco }}
                         </td>
                       </ng-container>
 
                       <ng-container matColumnDef="status_label">
-                        <th mat-header-cell *matHeaderCellDef>Holat</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.labels.status' | transloco }}</th>
                         <td mat-cell *matCellDef="let item">
                           {{ item.status_label || '-' }}
                         </td>
                       </ng-container>
 
                       <ng-container matColumnDef="created_at">
-                        <th mat-header-cell *matHeaderCellDef>Yaratilgan</th>
+                        <th mat-header-cell *matHeaderCellDef>{{ 'admin.clientUser.labels.createdAt' | transloco }}</th>
                         <td mat-cell *matCellDef="let item">
                           {{ item.created_at | date: 'dd.MM.yyyy HH:mm' }}
                         </td>
@@ -604,14 +632,14 @@
                     (page)="onTransactionsPageChange($event)"
                   ></mat-paginator>
                 } @else {
-                  <p class="py-6 text-sm text-gray-500">Tranzaksiyalar topilmadi.</p>
+                  <p class="py-6 text-sm text-gray-500">{{ 'admin.clientUser.transactions.empty' | transloco }}</p>
                 }
               </mat-tab>
             </mat-tab-group>
           </mat-card-content>
         </mat-card>
       } @else {
-        <div class="py-16 text-center text-gray-500">Foydalanuvchi ma'lumotlari topilmadi.</div>
+        <div class="py-16 text-center text-gray-500">{{ 'admin.clientUser.info.messages.notFound' | transloco }}</div>
       }
     }
   </div>

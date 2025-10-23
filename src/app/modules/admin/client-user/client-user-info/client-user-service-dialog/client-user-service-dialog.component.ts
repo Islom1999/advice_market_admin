@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, Inject, inject, signal } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Inject,
+  inject,
+  signal,
+} from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog'
@@ -17,6 +24,7 @@ import { ISpAdviceCategory } from 'app/modules/admin/sp-advice-category/common/s
 import { ISpAdviceService } from 'app/modules/admin/sp-advice-service/common/sp-advice-service.model'
 import { ClientUserService } from '../../common/client-user.service'
 import { IClientAdviceService } from '../../common/client-user.model'
+import { TranslocoPipe, TranslocoService } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-client-user-service-dialog',
@@ -31,6 +39,7 @@ import { IClientAdviceService } from '../../common/client-user.model'
     MatButtonModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,
+    TranslocoPipe,
   ],
   templateUrl: './client-user-service-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +52,7 @@ export class ClientUserServiceDialogComponent {
   private categoryService = inject(SpAdviceCategoryService)
   private serviceService = inject(SpAdviceServiceService)
   private clientUserService = inject(ClientUserService)
+  private transloco = inject(TranslocoService)
 
   private readonly clientUserId: string
   readonly isUpdate: boolean
@@ -91,12 +101,15 @@ export class ClientUserServiceDialogComponent {
     const priceTo = Number(price_to)
 
     if (Number.isNaN(priceFrom) || Number.isNaN(priceTo)) {
-      this.showMessage('Narxlar to\'g\'ri kiritilganiga ishonch hosil qiling', true)
+      this.showMessage(this.transloco.translate('admin.clientUser.messages.invalidPrices'), true)
       return
     }
 
     if (priceTo < priceFrom) {
-      this.showMessage("'Gacha' narxi 'Dan' qiymatidan kichik bo'lmasligi kerak", true)
+      this.showMessage(
+        this.transloco.translate('admin.clientUser.messages.priceRangeInvalid'),
+        true,
+      )
       return
     }
 
@@ -118,22 +131,22 @@ export class ClientUserServiceDialogComponent {
           client_user_id: this.clientUserId,
         })
 
-    request$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.isSaving.set(false)
-          this.dialogRef.close(this.isUpdate ? 'updated' : 'created')
-        },
-        error: (error) => {
-          console.error(error)
-          this.isSaving.set(false)
-          const errorMessage = this.isUpdate
-            ? "Xizmatni yangilashda xatolik yuz berdi"
-            : "Xizmat qo'shishda xatolik yuz berdi"
-          this.showMessage(errorMessage, true)
-        },
-      })
+    request$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.isSaving.set(false)
+        this.dialogRef.close(this.isUpdate ? 'updated' : 'created')
+      },
+      error: (error) => {
+        console.error(error)
+        this.isSaving.set(false)
+        const errorMessage = this.transloco.translate(
+          this.isUpdate
+            ? 'admin.clientUser.messages.serviceUpdateError'
+            : 'admin.clientUser.messages.serviceCreateError',
+        )
+        this.showMessage(errorMessage, true)
+      },
+    })
   }
 
   close() {
@@ -151,7 +164,7 @@ export class ClientUserServiceDialogComponent {
       .pipe(
         catchError((error) => {
           console.error(error)
-          this.showMessage("Ma'lumotlarni yuklashda xatolik yuz berdi", true)
+          this.showMessage(this.transloco.translate('admin.clientUser.messages.lookupError'), true)
           return of({ categories: [], services: [] })
         }),
         takeUntilDestroyed(this.destroyRef),
@@ -164,7 +177,7 @@ export class ClientUserServiceDialogComponent {
   }
 
   private showMessage(message: string, isError = false) {
-    this.snackBar.open(message, 'Yopish', {
+    this.snackBar.open(message, this.transloco.translate('admin.common.actions.close'), {
       duration: isError ? 3500 : 2200,
       panelClass: isError ? ['snackbar-error'] : ['snackbar-success'],
     })

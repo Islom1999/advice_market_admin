@@ -1,4 +1,4 @@
-import {
+﻿import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -397,7 +397,7 @@ export class SpDocumentFormComponent implements OnDestroy {
       ...this.form.value,
       file_image_id: fileImageId,
       file_type: (this.form.get('file_type')?.value as FileType) ?? FileType.pdf,
-    }
+    } as ISpDocument
 
     if (this.data) {
       this.$service.update(this.data.id, payload).subscribe({

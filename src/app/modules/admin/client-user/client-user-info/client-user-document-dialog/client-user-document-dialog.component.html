@@ -1,22 +1,30 @@
 <h2 mat-dialog-title>
-  {{ isUpdate ? 'Hujjatni tahrirlash' : "Foydalanuvchi hujjatini qo'shish" }}
+  {{
+    isUpdate
+      ? ('admin.clientUser.documentDialog.titleEdit' | transloco)
+      : ('admin.clientUser.documentDialog.titleCreate' | transloco)
+  }}
 </h2>
 
 <mat-dialog-content>
   <form class="grid gap-4" [formGroup]="form">
     <mat-form-field appearance="outline">
-      <mat-label>Sarlavha</mat-label>
+      <mat-label>{{ 'admin.clientUser.documentDialog.fields.title' | transloco }}</mat-label>
       <input matInput formControlName="title" />
-      <mat-error *ngIf="form.get('title')?.hasError('required')"> Sarlavha majburiy </mat-error>
+      <mat-error *ngIf="form.get('title')?.hasError('required')">
+        {{ 'admin.clientUser.documentDialog.validation.titleRequired' | transloco }}
+      </mat-error>
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Tavsif</mat-label>
+      <mat-label>{{ 'admin.clientUser.documentDialog.fields.description' | transloco }}</mat-label>
       <textarea matInput rows="4" formControlName="description"></textarea>
     </mat-form-field>
 
     <div>
-      <label class="block text-sm font-medium text-gray-700 mb-2">Fayl</label>
+      <label class="block text-sm font-medium text-gray-700 mb-2">
+        {{ 'admin.clientUser.documentDialog.fields.file' | transloco }}
+      </label>
       <app-upload-file
         [uploadUrl]="uploadUrl"
         [files]="uploadedFileRefs()"
@@ -28,7 +36,9 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button mat-button type="button" (click)="close()" [disabled]="isSaving()">Bekor qilish</button>
+  <button mat-button type="button" (click)="close()" [disabled]="isSaving()">
+    {{ 'admin.common.actions.cancel' | transloco }}
+  </button>
   <button
     mat-flat-button
     color="primary"
@@ -39,7 +49,11 @@
     @if (isSaving()) {
       <mat-spinner diameter="20"></mat-spinner>
     } @else {
-      {{ isUpdate ? 'Yangilash' : 'Saqlash' }}
+      {{
+        isUpdate
+          ? ('admin.common.actions.update' | transloco)
+          : ('admin.common.actions.save' | transloco)
+      }}
     }
   </button>
 </mat-dialog-actions>
