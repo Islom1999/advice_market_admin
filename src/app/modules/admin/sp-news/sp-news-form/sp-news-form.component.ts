@@ -21,6 +21,7 @@ import { CommonModule } from '@angular/common'
 import { COMMA, ENTER } from '@angular/cdk/keycodes'
 import { MatChipInputEvent } from '@angular/material/chips'
 import { MatIconModule } from '@angular/material/icon'
+import { TranslocoPipe, TranslocoService } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-sp-news-form',
@@ -36,25 +37,27 @@ import { MatIconModule } from '@angular/material/icon'
     UploadFileComponent,
     MatChipsModule,
     MatIconModule,
+    TranslocoPipe,
   ],
   templateUrl: './sp-news-form.component.html',
   styleUrl: './sp-news-form.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SpNewsFormComponent {
-  private $service = inject(SpNewsService)
-  private $categoryService = inject(SpNewsCategoryService)
-  private $adminService = inject(AdminUserService)
+  private readonly spNewsService = inject(SpNewsService)
+  private readonly spNewsCategoryService = inject(SpNewsCategoryService)
+  private readonly adminUserService = inject(AdminUserService)
+  private transloco = inject(TranslocoService)
   dialogRef = inject(MatDialogRef<SpNewsFormComponent>)
   fb = inject(FormBuilder)
 
-  newsCategory = toSignal(this.$categoryService.getAll())
-  admins = toSignal(this.$adminService.getAll())
+  newsCategory = toSignal(this.spNewsCategoryService.getAll())
+  admins = toSignal(this.adminUserService.getAll())
   tags: string[] = []
   readonly separatorKeysCodes: number[] = [ENTER, COMMA]
   readonly addOnBlur: boolean = true
 
-  uploadUrl = `${this.$service.baseApi.apiBaseUrl}/admin/sp-news/upload/image`
+  uploadUrl = `${this.spNewsService.baseApi.apiBaseUrl}/admin/sp-news/upload/image`
   uploadFiles: UploadFileData[] = []
   previousFileId: string | null = null
 
@@ -132,22 +135,23 @@ export class SpNewsFormComponent {
 
     const fileImageId = this.uploadFiles?.[0]?.uploadData?.id || this.previousFileId
     if (!fileImageId) {
-      console.warn('Rasm tanlanmagan yoki noto‘g‘ri format!')
+      console.warn(this.transloco.translate('admin.spNews.form.messages.imageRequired'))
       return
     }
 
     const payload = {
       ...this.form.value,
+      tags: this.tags,
       file_image_id: fileImageId,
     }
 
     if (this.data?.Links?.id) {
-      this.$service.update(this.data.Links.id, payload).subscribe({
+      this.spNewsService.update(this.data.Links.id, payload).subscribe({
         next: () => this.dialogRef.close(true),
         error: (err) => console.log('Update error:', err),
       })
     } else {
-      this.$service.create(payload).subscribe({
+      this.spNewsService.create(payload).subscribe({
         next: () => this.dialogRef.close(true),
         error: (err) => console.log('Create error:', err),
       })
@@ -156,7 +160,7 @@ export class SpNewsFormComponent {
 
   delete() {
     if (this.data?.Links?.id) {
-      this.$service.delete(this.data.Links.id).subscribe({
+      this.spNewsService.delete(this.data.Links.id).subscribe({
         next: () => this.dialogRef.close(true),
         error: (err) => console.log(err),
       })
@@ -164,6 +168,9 @@ export class SpNewsFormComponent {
   }
 
   getInitialFiles(): { id: string }[] {
-    return this.uploadFiles.map((file) => ({ id: file.uploadData.id }))
+    return this.uploadFiles
+      .map((file) => file.uploadData?.id)
+      .filter((id): id is string => Boolean(id))
+      .map((id) => ({ id }))
   }
 }

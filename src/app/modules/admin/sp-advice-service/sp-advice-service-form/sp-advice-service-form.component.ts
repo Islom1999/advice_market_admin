@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Inject } from '@angular/core'
+﻿import { ChangeDetectionStrategy, Component, inject, Inject } from '@angular/core'
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms'
 import { MatButtonModule } from '@angular/material/button'
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog'
@@ -12,6 +12,7 @@ import {
 import { SpAdviceServiceService } from '../common/sp-advice-service.service'
 import { ISpAdviceService } from '../common/sp-advice-service.model'
 import { UploadFileComponent } from 'app/shared/components/upload-file/upload-file.component'
+import { TranslocoPipe, TranslocoService } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-sp-advice-service',
@@ -23,6 +24,7 @@ import { UploadFileComponent } from 'app/shared/components/upload-file/upload-fi
     MatInputModule,
     MatButtonModule,
     UploadFileComponent,
+    TranslocoPipe,
   ],
   templateUrl: './sp-advice-service-form.component.html',
   styleUrl: './sp-advice-service-form.component.css',
@@ -30,6 +32,7 @@ import { UploadFileComponent } from 'app/shared/components/upload-file/upload-fi
 })
 export class SpAdviceServiceFormComponent {
   private $service = inject(SpAdviceServiceService)
+  private transloco = inject(TranslocoService)
   dialogRef = inject(MatDialogRef<SpAdviceServiceFormComponent>)
   fb = inject(FormBuilder)
 
@@ -81,7 +84,7 @@ export class SpAdviceServiceFormComponent {
 
     const fileImageId = this.uploadFiles?.[0]?.uploadData?.id || this.previousFileId
     if (!fileImageId) {
-      console.warn('Rasm tanlanmagan yoki noto‘g‘ri format!')
+      console.warn(this.transloco.translate('admin.spAdviceService.form.messages.imageRequired'))
       return
     }
 
@@ -113,6 +116,9 @@ export class SpAdviceServiceFormComponent {
   }
 
   getInitialFiles(): { id: string }[] {
-    return this.uploadFiles.map((file) => ({ id: file.uploadData.id }))
+    return this.uploadFiles
+      .map((file) => file.uploadData?.id)
+      .filter((id): id is string => Boolean(id))
+      .map((id) => ({ id }))
   }
 }

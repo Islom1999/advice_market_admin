@@ -1,11 +1,17 @@
-<h2 mat-dialog-title>{{ data?.district ? 'Tahrirlash' : "Yangi qo'shish" }}</h2>
+<h2 mat-dialog-title>
+  {{
+    data?.district
+      ? ('admin.spDistrict.form.editTitle' | transloco)
+      : ('admin.spDistrict.form.createTitle' | transloco)
+  }}
+</h2>
 
 <form class="flex flex-col gap-2 mt-4" [formGroup]="form" (ngSubmit)="submit()" mat-dialog-content>
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Region</mat-label>
+      <mat-label>{{ 'admin.spDistrict.form.fields.region' | transloco }}</mat-label>
       <mat-select formControlName="region_id" required>
-        @for (region of regions(); track $index) {
+        @for (region of regions(); track region?.id) {
           <mat-option [value]="region.id">
             {{ region?.name_uz }}
           </mat-option>
@@ -16,20 +22,20 @@
 
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Name (Uz)</mat-label>
+      <mat-label>{{ 'admin.spDistrict.form.fields.nameUz' | transloco }}</mat-label>
       <input matInput formControlName="name_uz" />
     </mat-form-field>
   </div>
 
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Name (Kr)</mat-label>
+      <mat-label>{{ 'admin.spDistrict.form.fields.nameKr' | transloco }}</mat-label>
       <input matInput formControlName="name_kr" />
     </mat-form-field>
   </div>
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Name (Ru)</mat-label>
+      <mat-label>{{ 'admin.spDistrict.form.fields.nameRu' | transloco }}</mat-label>
       <input matInput formControlName="name_ru" />
     </mat-form-field>
   </div>
@@ -38,13 +44,17 @@
     <div class="flex justify-between">
       <div class="item">
         <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
-          Saqlash
+          {{ 'admin.common.actions.save' | transloco }}
         </button>
-        <button mat-button type="button" (click)="dialogRef.close()">Bekor qilish</button>
+        <button mat-button type="button" (click)="dialogRef.close()">
+          {{ 'admin.common.actions.cancel' | transloco }}
+        </button>
       </div>
       <div class="item">
         @if (data?.district) {
-          <button mat-button type="button" color="warn" (click)="delete()">O'chirish</button>
+          <button mat-button type="button" color="warn" (click)="delete()">
+            {{ 'admin.common.actions.delete' | transloco }}
+          </button>
         }
       </div>
     </div>

@@ -25,10 +25,11 @@ export class SpNewsComponent {
   private $serviceGrid = inject(SpNewsGridService)
   private dialog = inject(MatDialog)
 
-  columns: IColumn[] = [
+  readonly title = 'admin.spNews.title'
+  readonly columns: IColumn[] = [
     {
       field: 'title',
-      header: 'Title',
+      header: 'admin.spNews.columns.title',
       is_filter: true,
     },
     // {

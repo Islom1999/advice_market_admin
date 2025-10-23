@@ -1,6 +1,4 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
-import { MatPaginatorModule } from '@angular/material/paginator'
-import { MatTableModule } from '@angular/material/table'
 import { SpRegionGridService, SpRegionService } from './common/sp-region.service'
 import { ISpRegion } from './common/sp-region.model'
 import { MaterialGridComponent } from 'app/shared/components/grid/grid.component'
@@ -29,20 +27,21 @@ export class SpRegionComponent {
   private $serviceGrid = inject(SpRegionGridService)
   private dialog = inject(MatDialog)
 
-  columns: IColumn[] = [
+  readonly title = 'admin.spRegion.title'
+  readonly columns: IColumn[] = [
     {
       field: 'name_uz',
-      header: 'name_uz',
+      header: 'admin.spRegion.columns.nameUz',
       is_filter: true,
     },
     {
       field: 'name_kr',
-      header: 'name_kr',
+      header: 'admin.spRegion.columns.nameKr',
       is_filter: true,
     },
     {
       field: 'name_ru',
-      header: 'name_ru',
+      header: 'admin.spRegion.columns.nameRu',
       is_filter: true,
     },
   ]

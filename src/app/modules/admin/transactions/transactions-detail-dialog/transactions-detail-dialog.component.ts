@@ -15,8 +15,9 @@ import { MatListModule } from '@angular/material/list'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { TransactionsService } from '../common/transactions.service'
 import { ITransaction } from '../common/transactions.model'
-import { PaymentProviderLabel } from 'app/shared/enums/payment-provider.enum'
-import { TransactionStatusLabel } from 'app/shared/enums/transaction-status.enum'
+import { PaymentProvider } from 'app/shared/enums/payment-provider.enum'
+import { TransactionStatus } from 'app/shared/enums/transaction-status.enum'
+import { TranslocoPipe } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-transactions-detail-dialog',
@@ -28,6 +29,7 @@ import { TransactionStatusLabel } from 'app/shared/enums/transaction-status.enum
     MatIconModule,
     MatProgressSpinnerModule,
     MatListModule,
+    TranslocoPipe,
   ],
   templateUrl: './transactions-detail-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,10 +56,20 @@ export class TransactionsDetailDialogComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (transaction) => {
+          const providerKey =
+            transaction?.provider && transaction.provider in PaymentProvider
+              ? `admin.transactions.providers.${transaction.provider}`
+              : transaction.provider
+
+          const statusKey =
+            transaction?.status && transaction.status in TransactionStatus
+              ? `admin.transactions.status.${transaction.status}`
+              : transaction.status
+
           this.transaction.set({
             ...transaction,
-            provider_label: PaymentProviderLabel[transaction.provider] ?? transaction.provider,
-            status_label: TransactionStatusLabel[transaction.status] ?? transaction.status,
+            provider_label: providerKey,
+            status_label: statusKey,
           })
           this.isLoading.set(false)
         },

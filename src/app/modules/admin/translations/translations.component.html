@@ -1,8 +1,8 @@
 <app-grid
-  [title]="'Tarjimalar ro\'yhati'"
+  [title]="title"
   [columns]="columns"
-  [showAddButton]="true"
   [showAddButton]="['super', 'translation_create'] | hasPermission"
+  [addButtonText]="addButtonLabel"
   (onClickAdd)="onClickAdd($event)"
   (onRowSelect)="onRowSelect($event)"
 ></app-grid>

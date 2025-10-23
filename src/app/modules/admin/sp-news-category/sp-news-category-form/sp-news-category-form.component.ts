@@ -6,10 +6,17 @@ import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatInputModule } from '@angular/material/input'
 import { ISpNewsCategory } from '../common/sp-news-category.model'
 import { SpNewsCategoryService } from '../common/sp-news-category.service'
+import { TranslocoPipe } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-sp-news-category-form',
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    TranslocoPipe,
+  ],
   templateUrl: './sp-news-category-form.component.html',
   styleUrl: './sp-news-category-form.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

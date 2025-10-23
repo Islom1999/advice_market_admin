@@ -2,10 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { MatDialog } from '@angular/material/dialog'
 import { MaterialGridComponent, GridServiceMaterial, IColumn } from 'app/shared'
 import { ISpDocumentCategory } from './common/sp-document-category.model'
-import {
-  SpDocumentCategoryService,
-  SpDocumentCategoryGridService,
-} from './common/sp-document-category.service'
+import { SpDocumentCategoryGridService, SpDocumentCategoryService } from './common/sp-document-category.service'
 import { SpDocumentCategoryFormComponent } from './sp-document-category-form/sp-document-category-form.component'
 
 @Component({
@@ -24,29 +21,29 @@ import { SpDocumentCategoryFormComponent } from './sp-document-category-form/sp-
   ],
 })
 export class SpDocumentCategoryComponent {
-  private $service = inject(SpDocumentCategoryService)
-  private $serviceGrid = inject(SpDocumentCategoryGridService)
-  private dialog = inject(MatDialog)
+  private readonly gridService = inject(SpDocumentCategoryGridService)
+  private readonly dialog = inject(MatDialog)
 
-  columns: IColumn[] = [
+  readonly title = 'admin.spDocumentCategory.title'
+  readonly columns: IColumn[] = [
     {
       field: 'name_uz',
-      header: 'name_uz',
+      header: 'admin.spDocumentCategory.columns.nameUz',
       is_filter: true,
     },
     {
       field: 'name_kr',
-      header: 'name_kr',
+      header: 'admin.spDocumentCategory.columns.nameKr',
       is_filter: true,
     },
     {
       field: 'name_ru',
-      header: 'name_ru',
+      header: 'admin.spDocumentCategory.columns.nameRu',
       is_filter: true,
     },
   ]
 
-  onClickAdd(event: any) {
+  onClickAdd() {
     this.dialog
       .open(SpDocumentCategoryFormComponent, {
         data: {},
@@ -54,7 +51,7 @@ export class SpDocumentCategoryComponent {
       .afterClosed()
       .subscribe((res) => {
         if (res) {
-          this.$serviceGrid.onLoadPage(this.$serviceGrid.pageEvent)
+          this.gridService.onLoadPage(this.gridService.pageEvent)
         }
       })
   }
@@ -67,7 +64,7 @@ export class SpDocumentCategoryComponent {
       .afterClosed()
       .subscribe((res) => {
         if (res) {
-          this.$serviceGrid.onLoadPage(this.$serviceGrid.pageEvent)
+          this.gridService.onLoadPage(this.gridService.pageEvent)
         }
       })
   }

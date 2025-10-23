@@ -1,27 +1,33 @@
-<h2 mat-dialog-title>{{ data?.Translations ? 'Tahrirlash' : "Yangi qo'shish" }}</h2>
+<h2 mat-dialog-title>
+  {{
+    data?.Translations
+      ? ('admin.translations.form.editTitle' | transloco)
+      : ('admin.translations.form.createTitle' | transloco)
+  }}
+</h2>
 
 <form class="flex flex-col gap-2 mt-4" [formGroup]="form" (ngSubmit)="submit()" mat-dialog-content>
   <div class="item">
     <mat-form-field appearance="outline" class="w-full">
-      <mat-label>Key</mat-label>
+      <mat-label>{{ 'admin.translations.form.fields.key' | transloco }}</mat-label>
       <input matInput formControlName="key" />
     </mat-form-field>
   </div>
   <div class="item">
     <mat-form-field appearance="outline" class="w-full">
-      <mat-label>Name (Uz)</mat-label>
+      <mat-label>{{ 'admin.translations.form.fields.nameUz' | transloco }}</mat-label>
       <input matInput formControlName="name_uz" />
     </mat-form-field>
   </div>
   <div class="item">
     <mat-form-field appearance="outline" class="w-full">
-      <mat-label>Name (Kr)</mat-label>
+      <mat-label>{{ 'admin.translations.form.fields.nameKr' | transloco }}</mat-label>
       <input matInput formControlName="name_kr" />
     </mat-form-field>
   </div>
   <div class="item">
     <mat-form-field appearance="outline" class="w-full">
-      <mat-label>Name (Ru)</mat-label>
+      <mat-label>{{ 'admin.translations.form.fields.nameRu' | transloco }}</mat-label>
       <input matInput formControlName="name_ru" />
     </mat-form-field>
   </div>
@@ -29,26 +35,22 @@
   <div class="flex gap-2">
     <div class="item">
       <mat-form-field appearance="outline" class="w-full">
-        <mat-label>Turi</mat-label>
+        <mat-label>{{ 'admin.translations.form.fields.type' | transloco }}</mat-label>
         <mat-select formControlName="translation_type">
-          @for (type of translationTypes; track $index) {
-            <mat-option [value]="type">{{ translationTypeText[type] }}</mat-option>
+          @for (type of translationTypes; track type) {
+            <mat-option [value]="type">
+              {{ ('admin.translations.types.' + type) | transloco }}
+            </mat-option>
           }
         </mat-select>
       </mat-form-field>
     </div>
     <div class="item">
       <mat-form-field appearance="outline" class="w-full">
-        <mat-label>Status</mat-label>
+        <mat-label>{{ 'admin.translations.form.fields.status' | transloco }}</mat-label>
         <mat-select formControlName="is_use">
-          @for (
-            status of [
-              { label: 'Ishlatilmagan', value: false },
-              { label: 'Ishlatilmoqda', value: true },
-            ];
-            track $index
-          ) {
-            <mat-option [value]="status.value">{{ status.label }}</mat-option>
+          @for (status of statusOptions; track status.value) {
+            <mat-option [value]="status.value">{{ status.label | transloco }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
@@ -65,9 +67,11 @@
           type="submit"
           [disabled]="form.invalid"
         >
-          Saqlash
+          {{ 'admin.common.actions.save' | transloco }}
         </button>
-        <button mat-button type="button" (click)="dialogRef.close()">Bekor qilish</button>
+        <button mat-button type="button" (click)="dialogRef.close()">
+          {{ 'admin.common.actions.cancel' | transloco }}
+        </button>
       </div>
       <div class="item">
         @if (data?.Translations) {
@@ -78,7 +82,7 @@
             color="warn"
             (click)="delete()"
           >
-            O'chirish
+            {{ 'admin.common.actions.delete' | transloco }}
           </button>
         }
       </div>

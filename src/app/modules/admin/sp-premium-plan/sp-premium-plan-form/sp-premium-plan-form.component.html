@@ -1,36 +1,42 @@
-<h2 mat-dialog-title>{{ data?.premiumPlan ? 'Tahrirlash' : "Yangi qo'shish" }}</h2>
+<h2 mat-dialog-title>
+  {{
+    data?.premiumPlan
+      ? ('admin.spPremiumPlan.form.editTitle' | transloco)
+      : ('admin.spPremiumPlan.form.createTitle' | transloco)
+  }}
+</h2>
 
 <form class="flex flex-col gap-2 mt-4" [formGroup]="form" (ngSubmit)="submit()" mat-dialog-content>
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Name (Uz)</mat-label>
+      <mat-label>{{ 'admin.spPremiumPlan.form.fields.nameUz' | transloco }}</mat-label>
       <input matInput formControlName="name_uz" />
     </mat-form-field>
   </div>
 
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Name (Kr)</mat-label>
+      <mat-label>{{ 'admin.spPremiumPlan.form.fields.nameKr' | transloco }}</mat-label>
       <input matInput formControlName="name_kr" />
     </mat-form-field>
   </div>
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Name (Ru)</mat-label>
+      <mat-label>{{ 'admin.spPremiumPlan.form.fields.nameRu' | transloco }}</mat-label>
       <input matInput formControlName="name_ru" />
     </mat-form-field>
   </div>
 
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Price</mat-label>
+      <mat-label>{{ 'admin.spPremiumPlan.form.fields.price' | transloco }}</mat-label>
       <input type="number" matInput formControlName="price" />
     </mat-form-field>
   </div>
 
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Premium Date</mat-label>
+      <mat-label>{{ 'admin.spPremiumPlan.form.fields.premiumDate' | transloco }}</mat-label>
       <input type="number" matInput formControlName="premium_date" />
     </mat-form-field>
   </div>
@@ -39,13 +45,17 @@
     <div class="flex justify-between">
       <div class="item">
         <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
-          Saqlash
+          {{ 'admin.common.actions.save' | transloco }}
         </button>
-        <button mat-button type="button" (click)="dialogRef.close()">Bekor qilish</button>
+        <button mat-button type="button" (click)="dialogRef.close()">
+          {{ 'admin.common.actions.cancel' | transloco }}
+        </button>
       </div>
       <div class="item">
         @if (data?.premiumPlan) {
-          <button mat-button type="button" color="warn" (click)="delete()">O'chirish</button>
+          <button mat-button type="button" color="warn" (click)="delete()">
+            {{ 'admin.common.actions.delete' | transloco }}
+          </button>
         }
       </div>
     </div>

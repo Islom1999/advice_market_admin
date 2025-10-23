@@ -25,20 +25,21 @@ export class SpNewsCategoryComponent {
   private $serviceGrid = inject(SpNewsCategoryGridService)
   private dialog = inject(MatDialog)
 
-  columns: IColumn[] = [
+  readonly title = 'admin.spNewsCategory.title'
+  readonly columns: IColumn[] = [
     {
       field: 'name_uz',
-      header: 'name_uz',
+      header: 'admin.spNewsCategory.columns.nameUz',
       is_filter: true,
     },
     {
       field: 'name_kr',
-      header: 'name_kr',
+      header: 'admin.spNewsCategory.columns.nameKr',
       is_filter: true,
     },
     {
       field: 'name_ru',
-      header: 'name_ru',
+      header: 'admin.spNewsCategory.columns.nameRu',
       is_filter: true,
     },
   ]

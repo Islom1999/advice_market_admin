@@ -6,6 +6,7 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatInputModule } from '@angular/material/input'
 import { MatSelectModule } from '@angular/material/select'
+import { TranslocoPipe } from '@ngneat/transloco'
 import { SpRegionService } from '../../sp-region/common/sp-region.service'
 import { ISpDocumentCategory } from '../common/sp-document-category.model'
 import { SpDocumentCategoryService } from '../common/sp-document-category.service'
@@ -18,6 +19,7 @@ import { SpDocumentCategoryService } from '../common/sp-document-category.servic
     MatInputModule,
     MatButtonModule,
     MatSelectModule,
+    TranslocoPipe,
   ],
   templateUrl: './sp-document-category-form.component.html',
   styleUrl: './sp-document-category-form.component.scss',

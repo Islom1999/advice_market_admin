@@ -28,25 +28,26 @@ export class SpAdviceServiceComponent {
   private $serviceGrid = inject(SpAdviceServiceGridService)
   private dialog = inject(MatDialog)
 
-  columns: IColumn[] = [
+  readonly title = 'admin.spAdviceService.title'
+  readonly columns: IColumn[] = [
     {
       field: 'name_uz',
-      header: 'Name (Uz)',
+      header: 'admin.spAdviceService.columns.nameUz',
       is_filter: true,
     },
     {
       field: 'name_ru',
-      header: 'Name (Ru)',
+      header: 'admin.spAdviceService.columns.nameRu',
       is_filter: true,
     },
     {
       field: 'name_kr',
-      header: 'Name (Kr)',
+      header: 'admin.spAdviceService.columns.nameKr',
       is_filter: true,
     },
     {
       field: 'description_uz',
-      header: 'Description (Uz)',
+      header: 'admin.spAdviceService.columns.descriptionUz',
       is_filter: true,
     },
   ]

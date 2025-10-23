@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, Inject } from '@angular/core'
+import { ChangeDetectionStrategy, Component, Inject, inject } from '@angular/core'
 import { toSignal } from '@angular/core/rxjs-interop'
-import { ReactiveFormsModule, FormBuilder, Validators, FormArray } from '@angular/forms'
+import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
 import { MatButtonModule } from '@angular/material/button'
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog'
 import { MatFormFieldModule } from '@angular/material/form-field'
@@ -9,8 +9,8 @@ import { MatSelectModule } from '@angular/material/select'
 import { SpRegionService } from '../../sp-region/common/sp-region.service'
 import { SpDocumentFieldsService } from '../common/sp-document-fields.service'
 import { EnumOption, ISpDocumentFields } from '../common/sp-document.model'
-import { ISpDocumentCategory } from '../../sp-document-category/common/sp-document-category.model'
 import { MatIconModule } from '@angular/material/icon'
+import { TranslocoPipe, TranslocoService } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-sp-document-field-form',
@@ -21,6 +21,7 @@ import { MatIconModule } from '@angular/material/icon'
     MatButtonModule,
     MatSelectModule,
     MatIconModule,
+    TranslocoPipe,
   ],
   templateUrl: './sp-document-field-form.component.html',
   styleUrl: './sp-document-field-form.component.scss',
@@ -29,6 +30,7 @@ import { MatIconModule } from '@angular/material/icon'
 export class SpDocumentFieldFormComponent {
   private $service = inject(SpDocumentFieldsService)
   private $serviceRegion = inject(SpRegionService)
+  private transloco = inject(TranslocoService)
   dialogRef = inject(MatDialogRef<SpDocumentFieldFormComponent>)
   fb = inject(FormBuilder)
 
@@ -44,7 +46,7 @@ export class SpDocumentFieldFormComponent {
     if (data?.data) {
       this.form.patchValue(data.data)
 
-      // tags alohida handle qilinadi
+      // enum options handled separately
       if (data?.data?.enum_options) {
         const tagsArray = this.form.get('enum_options') as FormArray
         tagsArray.clear()
@@ -61,7 +63,7 @@ export class SpDocumentFieldFormComponent {
     name_kr: ['', Validators.required],
     key: ['', Validators.required],
     type: ['', Validators.required],
-    enum_options: this.fb.array([]), // agar type=enum bo‘lsa ishlatiladi
+    enum_options: this.fb.array([]), // used when type === enum
     default_value: [''],
   })
 
@@ -84,6 +86,12 @@ export class SpDocumentFieldFormComponent {
 
   submit() {
     if (this.form.valid) {
+      const invalidEnum = this.form.get('type')?.value === 'enum' && !this.enumOptions.length
+      if (invalidEnum) {
+        console.warn(this.transloco.translate('admin.spDocumentField.form.messages.enumRequired'))
+        return
+      }
+
       const payload: ISpDocumentFields = {
         ...this.form.value,
         sp_document_id: this.sp_document_id,

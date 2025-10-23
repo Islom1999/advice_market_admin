@@ -6,10 +6,17 @@ import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatInputModule } from '@angular/material/input'
 import { ISpRegion } from '../common/sp-region.model'
 import { SpRegionService } from '../common/sp-region.service'
+import { TranslocoPipe } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-sp-region-form',
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    TranslocoPipe,
+  ],
   templateUrl: './sp-region-form.component.html',
   styleUrl: './sp-region-form.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

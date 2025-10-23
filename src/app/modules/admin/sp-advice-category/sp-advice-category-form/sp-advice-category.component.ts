@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Inject } from '@angular/core'
+﻿import { ChangeDetectionStrategy, Component, inject, Inject } from '@angular/core'
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms'
 import { MatButtonModule } from '@angular/material/button'
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog'
@@ -9,6 +9,7 @@ import { UploadFileComponent } from 'app/shared/components/upload-file/upload-fi
 import { UploadFileData } from 'app/shared/components/upload-file/common/upload-file.model'
 import { SpAdviceCategoryService } from '../common/sp-advice-category.service'
 import { ISpAdviceCategory } from '../common/sp-advice-category.model'
+import { TranslocoPipe } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-sp-advice-category',
@@ -20,6 +21,7 @@ import { ISpAdviceCategory } from '../common/sp-advice-category.model'
     MatInputModule,
     MatButtonModule,
     UploadFileComponent,
+    TranslocoPipe,
   ],
   templateUrl: './sp-advice-category.component.html',
   styleUrl: './sp-advice-category.component.css',

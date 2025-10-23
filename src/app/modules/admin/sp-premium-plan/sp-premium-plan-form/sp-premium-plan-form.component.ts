@@ -6,10 +6,17 @@ import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatInputModule } from '@angular/material/input'
 import { ISpPremiumPlan } from '../common/sp-premium-plan.model'
 import { SpPremiumPlanService } from '../common/sp-premium-plan.service'
+import { TranslocoPipe } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-sp-premium-plan-form',
-  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    TranslocoPipe,
+  ],
   templateUrl: './sp-premium-plan-form.component.html',
   styleUrl: './sp-premium-plan-form.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

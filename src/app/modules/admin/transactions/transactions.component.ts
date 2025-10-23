@@ -2,8 +2,8 @@
 import { MaterialGridComponent, GridServiceMaterial, IColumn } from 'app/shared'
 import { ITransaction } from './common/transactions.model'
 import { TransactionsGridService, TransactionsService } from './common/transactions.service'
-import { PaymentProvider, PaymentProviderLabel } from 'app/shared/enums/payment-provider.enum'
-import { TransactionStatus, TransactionStatusLabel } from 'app/shared/enums/transaction-status.enum'
+import { PaymentProvider } from 'app/shared/enums/payment-provider.enum'
+import { TransactionStatus } from 'app/shared/enums/transaction-status.enum'
 import { MatDialog } from '@angular/material/dialog'
 import { TransactionsDetailDialogComponent } from './transactions-detail-dialog/transactions-detail-dialog.component'
 
@@ -25,51 +25,54 @@ import { TransactionsDetailDialogComponent } from './transactions-detail-dialog/
 export class TransactionsComponent {
   private dialog = inject(MatDialog)
 
-  paymentProvider: { value: string; label: string }[] = Object.entries(PaymentProvider).map(
-    ([key, value]) => ({ value: value, label: PaymentProviderLabel[key] }),
-  )
-  transactionStatus: { value: string; label: string }[] = Object.entries(TransactionStatus).map(
-    ([key, value]) => ({ value: value, label: TransactionStatusLabel[key] }),
-  )
+  readonly title = 'admin.transactions.title'
+  readonly paymentProvider = Object.entries(PaymentProvider).map(([key, value]) => ({
+    value,
+    label: `admin.transactions.providers.${key}`,
+  }))
+  readonly transactionStatus = Object.entries(TransactionStatus).map(([key, value]) => ({
+    value,
+    label: `admin.transactions.status.${key}`,
+  }))
 
-  columns: IColumn[] = [
+  readonly columns: IColumn[] = [
     {
       field: 'trans_id',
-      header: 'Transaction ID',
+      header: 'admin.transactions.columns.transId',
       is_filter: true,
     },
     {
       field: 'provider',
-      header: 'Provider',
+      header: 'admin.transactions.columns.provider',
       is_filter: true,
       filterType: 'select',
       filterOptions: this.paymentProvider,
     },
     {
       field: 'amount',
-      header: 'Amount',
+      header: 'admin.transactions.columns.amount',
       is_filter: true,
     },
     {
       field: 'status',
-      header: 'Status',
+      header: 'admin.transactions.columns.status',
       filterType: 'select',
       filterOptions: this.transactionStatus,
       is_filter: true,
     },
     {
       field: 'user_id',
-      header: 'User ID',
+      header: 'admin.transactions.columns.userId',
       is_filter: true,
     },
     {
       field: 'order_id',
-      header: 'Order ID',
+      header: 'admin.transactions.columns.orderId',
       is_filter: true,
     },
     {
       field: 'created_at',
-      header: 'Created At',
+      header: 'admin.transactions.columns.createdAt',
     },
   ]
 

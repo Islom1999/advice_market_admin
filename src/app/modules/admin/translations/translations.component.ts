@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { MatDialog } from '@angular/material/dialog'
 import { MaterialGridComponent, GridServiceMaterial, IColumn } from 'app/shared'
-import { ITranslations, TranslationType, TranslationTypeText } from './common/translations.model'
+import { ITranslations, TranslationType } from './common/translations.model'
 import { TranslationsGridService, TranslationsService } from './common/translations.service'
 import { TranslationsFormComponent } from './translations-form/translations-form.component'
-import { HasPermissionDirective } from 'app/core/auth/directives/has-role.directive'
 import { HasPermissionPipe } from 'app/core/auth/pipes/has_permission.pipe'
 
 @Component({
@@ -25,47 +24,51 @@ export class TranslationsComponent {
   private $serviceGrid = inject(TranslationsGridService)
   private dialog = inject(MatDialog)
 
-  translationType: { value: string; label: string }[] = Object.entries(TranslationType).map(
-    ([key, value]) => ({ value: key, label: TranslationTypeText[value] }),
-  )
+  readonly title = 'admin.translations.title'
+  readonly addButtonLabel = 'admin.translations.actions.add'
+  readonly translationTypeOptions = Object.values(TranslationType).map((value) => ({
+    value,
+    label: `admin.translations.types.${value}`,
+  }))
+  readonly statusOptions = [
+    { value: true, label: 'admin.translations.status.used' },
+    { value: false, label: 'admin.translations.status.unused' },
+  ]
 
-  columns: IColumn[] = [
+  readonly columns: IColumn[] = [
     {
       field: 'key',
-      header: 'key',
+      header: 'admin.translations.columns.key',
       is_filter: true,
     },
     {
       field: 'name_uz',
-      header: 'name_uz',
+      header: 'admin.translations.columns.nameUz',
       is_filter: true,
     },
     {
       field: 'name_ru',
-      header: 'name_ru',
+      header: 'admin.translations.columns.nameRu',
       is_filter: true,
     },
     {
       field: 'name_kr',
-      header: 'name_kr',
+      header: 'admin.translations.columns.nameKr',
       is_filter: true,
     },
     {
       field: 'translation_type',
-      header: 'translation_type',
+      header: 'admin.translations.columns.type',
       is_filter: true,
       filterType: 'select',
-      filterOptions: this.translationType,
+      filterOptions: this.translationTypeOptions,
     },
     {
       field: 'is_use',
-      header: 'is_use',
+      header: 'admin.translations.columns.status',
       is_filter: true,
       filterType: 'select',
-      filterOptions: [
-        { value: true, label: 'Ishlatilgan' },
-        { value: false, label: 'Ishlatilmagan' },
-      ],
+      filterOptions: this.statusOptions,
     },
   ]
 

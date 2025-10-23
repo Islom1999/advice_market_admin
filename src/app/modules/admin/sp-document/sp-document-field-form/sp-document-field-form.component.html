@@ -1,79 +1,94 @@
-<h2 mat-dialog-title>{{ data?.data ? 'Tahrirlash' : "Yangi qo'shish" }}</h2>
+<h2 mat-dialog-title>
+  {{
+    data?.data
+      ? ('admin.spDocumentField.form.editTitle' | transloco)
+      : ('admin.spDocumentField.form.createTitle' | transloco)
+  }}
+</h2>
 
 <form class="flex flex-col gap-2 mt-4" [formGroup]="form" (ngSubmit)="submit()" mat-dialog-content>
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Name (Uz)</mat-label>
+      <mat-label>{{ 'admin.spDocumentField.form.fields.nameUz' | transloco }}</mat-label>
       <input matInput formControlName="name_uz" />
     </mat-form-field>
   </div>
 
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Name (Kr)</mat-label>
+      <mat-label>{{ 'admin.spDocumentField.form.fields.nameKr' | transloco }}</mat-label>
       <input matInput formControlName="name_kr" />
     </mat-form-field>
   </div>
+
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Name (Ru)</mat-label>
+      <mat-label>{{ 'admin.spDocumentField.form.fields.nameRu' | transloco }}</mat-label>
       <input matInput formControlName="name_ru" />
     </mat-form-field>
   </div>
 
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Key</mat-label>
+      <mat-label>{{ 'admin.spDocumentField.form.fields.key' | transloco }}</mat-label>
       <input matInput formControlName="key" />
     </mat-form-field>
   </div>
 
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Type</mat-label>
+      <mat-label>{{ 'admin.spDocumentField.form.fields.type' | transloco }}</mat-label>
       <mat-select formControlName="type">
-        <mat-option value="string">String</mat-option>
-        <mat-option value="number">Number</mat-option>
-        <mat-option value="boolean">Boolean</mat-option>
-        <mat-option value="date">Date</mat-option>
-        <mat-option value="enum">Enum</mat-option>
+        <mat-option value="string">
+          {{ 'admin.spDocumentField.form.typeOptions.string' | transloco }}
+        </mat-option>
+        <mat-option value="number">
+          {{ 'admin.spDocumentField.form.typeOptions.number' | transloco }}
+        </mat-option>
+        <mat-option value="boolean">
+          {{ 'admin.spDocumentField.form.typeOptions.boolean' | transloco }}
+        </mat-option>
+        <mat-option value="date">
+          {{ 'admin.spDocumentField.form.typeOptions.date' | transloco }}
+        </mat-option>
+        <mat-option value="enum">
+          {{ 'admin.spDocumentField.form.typeOptions.enum' | transloco }}
+        </mat-option>
       </mat-select>
     </mat-form-field>
   </div>
 
-  <!-- Default value -->
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Default value</mat-label>
+      <mat-label>{{ 'admin.spDocumentField.form.fields.defaultValue' | transloco }}</mat-label>
       <input matInput formControlName="default_value" />
     </mat-form-field>
   </div>
 
-  <!-- Enum options faqat type=enum bo‘lsa chiqadi -->
   @if (form.get('type')?.value === 'enum') {
     <div class="item">
-      <h3>Enum Options</h3>
+      <h3>{{ 'admin.spDocumentField.form.enum.title' | transloco }}</h3>
       <div formArrayName="enum_options" class="flex flex-col gap-2">
         @for (option of enumOptions.controls; track $index; let i = $index) {
           <div [formGroupName]="i" class="flex gap-2">
             <mat-form-field class="w-1/2" appearance="outline">
-              <mat-label>Label</mat-label>
+              <mat-label>{{ 'admin.spDocumentField.form.enum.label' | transloco }}</mat-label>
               <input matInput formControlName="label" />
             </mat-form-field>
 
             <mat-form-field class="w-1/2" appearance="outline">
-              <mat-label>Value</mat-label>
+              <mat-label>{{ 'admin.spDocumentField.form.enum.value' | transloco }}</mat-label>
               <input matInput formControlName="value" />
             </mat-form-field>
 
-            <button mat-icon-button color="warn" (click)="removeEnumOption(i)">
+            <button mat-icon-button color="warn" type="button" (click)="removeEnumOption(i)">
               <mat-icon>delete</mat-icon>
             </button>
           </div>
         }
       </div>
       <button mat-stroked-button color="primary" type="button" (click)="addEnumOption()">
-        + Qo‘shish
+        {{ 'admin.spDocumentField.form.enum.actions.add' | transloco }}
       </button>
     </div>
   }
@@ -82,13 +97,17 @@
     <div class="flex justify-between">
       <div class="item">
         <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
-          Saqlash
+          {{ 'admin.common.actions.save' | transloco }}
         </button>
-        <button mat-button type="button" (click)="dialogRef.close()">Bekor qilish</button>
+        <button mat-button type="button" (click)="dialogRef.close()">
+          {{ 'admin.common.actions.cancel' | transloco }}
+        </button>
       </div>
       <div class="item">
         @if (data?.data) {
-          <button mat-button type="button" color="warn" (click)="delete()">O'chirish</button>
+          <button mat-button type="button" color="warn" (click)="delete()">
+            {{ 'admin.common.actions.delete' | transloco }}
+          </button>
         }
       </div>
     </div>

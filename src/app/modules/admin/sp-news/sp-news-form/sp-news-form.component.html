@@ -1,4 +1,10 @@
-<h2 mat-dialog-title>{{ data?.Links ? 'Tahrirlash' : "Yangi qo'shish" }}</h2>
+<h2 mat-dialog-title>
+  {{
+    data?.Links
+      ? ('admin.spNews.form.editTitle' | transloco)
+      : ('admin.spNews.form.createTitle' | transloco)
+  }}
+</h2>
 
 <form
   class="flex flex-col gap-2 mt-4 w-100"
@@ -17,14 +23,14 @@
 
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Title</mat-label>
+      <mat-label>{{ 'admin.spNews.form.fields.title' | transloco }}</mat-label>
       <input matInput formControlName="title" />
     </mat-form-field>
   </div>
 
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Tags</mat-label>
+      <mat-label>{{ 'admin.spNews.form.fields.tags' | transloco }}</mat-label>
       <mat-chip-grid #chipGrid aria-label="Enter tags">
         @for (tag of tags; track tag) {
           <mat-chip-row
@@ -43,7 +49,7 @@
           </mat-chip-row>
         }
         <input
-          placeholder="Yangi tag..."
+          [placeholder]="'admin.spNews.form.placeholders.tag' | transloco"
           [matChipInputFor]="chipGrid"
           [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
           [matChipInputAddOnBlur]="addOnBlur"
@@ -54,7 +60,9 @@
   </div>
 
   <div class="item">
-    <h3>Desc</h3>
+    <h3 class="text-base font-semibold">
+      {{ 'admin.spNews.form.fields.description' | transloco }}
+    </h3>
     <quill-editor
       formControlName="description"
       [modules]="editorModules"
@@ -64,9 +72,9 @@
 
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>News category</mat-label>
+      <mat-label>{{ 'admin.spNews.form.fields.category' | transloco }}</mat-label>
       <mat-select formControlName="sp_news_category_id" required>
-        @for (item of newsCategory(); track $index) {
+        @for (item of newsCategory(); track item?.id) {
           <mat-option [value]="item.id">
             {{ item?.name_uz }}
           </mat-option>
@@ -77,9 +85,9 @@
 
   <div class="item">
     <mat-form-field appearance="outline" class="w-100">
-      <mat-label>Admins</mat-label>
+      <mat-label>{{ 'admin.spNews.form.fields.admin' | transloco }}</mat-label>
       <mat-select formControlName="admin_id" required>
-        @for (item of admins(); track $index) {
+        @for (item of admins(); track item?.id) {
           <mat-option [value]="item.id">
             {{ item?.name }}
           </mat-option>
@@ -92,13 +100,17 @@
     <div class="flex justify-between">
       <div class="item">
         <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
-          Saqlash
+          {{ 'admin.common.actions.save' | transloco }}
         </button>
-        <button mat-button type="button" (click)="dialogRef.close()">Bekor qilish</button>
+        <button mat-button type="button" (click)="dialogRef.close()">
+          {{ 'admin.common.actions.cancel' | transloco }}
+        </button>
       </div>
       <div class="item">
         @if (data?.Links) {
-          <button mat-button type="button" color="warn" (click)="delete()">O'chirish</button>
+          <button mat-button type="button" color="warn" (click)="delete()">
+            {{ 'admin.common.actions.delete' | transloco }}
+          </button>
         }
       </div>
     </div>

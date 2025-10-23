@@ -11,9 +11,10 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatInputModule } from '@angular/material/input'
 import { MatSelectModule } from '@angular/material/select'
-import { ITranslations, TranslationType, TranslationTypeText } from '../common/translations.model'
+import { ITranslations, TranslationType } from '../common/translations.model'
 import { TranslationsService } from '../common/translations.service'
 import { HasPermissionDirective } from 'app/core/auth/directives/has-role.directive'
+import { TranslocoPipe } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-translations-form',
@@ -24,6 +25,7 @@ import { HasPermissionDirective } from 'app/core/auth/directives/has-role.direct
     MatButtonModule,
     MatSelectModule,
     HasPermissionDirective,
+    TranslocoPipe,
   ],
   templateUrl: './translations-form.component.html',
   styleUrl: './translations-form.component.css',
@@ -35,8 +37,11 @@ export class TranslationsFormComponent {
   dialogRef = inject(MatDialogRef<TranslationsFormComponent>)
   fb = inject(FormBuilder)
 
-  translationTypes = Object.values(TranslationType)
-  translationTypeText = TranslationTypeText
+  readonly translationTypes = Object.values(TranslationType)
+  readonly statusOptions = [
+    { value: true, label: 'admin.translations.status.used' },
+    { value: false, label: 'admin.translations.status.unused' },
+  ]
 
   form = this.fb.group({
     name_uz: ['', Validators.required],

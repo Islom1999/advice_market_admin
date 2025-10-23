@@ -12,7 +12,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
     children: [
       {
         id: 'admin-permission',
-        title: 'Permissions',
+        title: 'permissions',
         permissions: ['super', 'permission_view'],
         type: 'basic',
         icon: 'heroicons_outline:key',
@@ -20,7 +20,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
       },
       {
         id: 'admin-role',
-        title: 'Roles',
+        title: 'roles',
         permissions: ['super', 'role_view'],
         type: 'basic',
         icon: 'heroicons_outline:identification',
@@ -28,7 +28,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
       },
       {
         id: 'admin-user',
-        title: 'Admins',
+        title: 'admins',
         permissions: ['super', 'admin_view'],
         type: 'basic',
         icon: 'heroicons_outline:user-circle',
@@ -47,7 +47,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
     children: [
       {
         id: 'translation',
-        title: 'Translations',
+        title: 'translations',
         permissions: ['super', 'translation_view'],
         type: 'basic',
         icon: 'heroicons_outline:language',
@@ -55,7 +55,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
       },
       {
         id: 'sp-premium-plan',
-        title: 'Premium Plans',
+        title: 'sp-premium-plan',
         permissions: ['super', 'premium_view'],
         type: 'basic',
         icon: 'heroicons_outline:currency-dollar',
@@ -63,7 +63,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
       },
       {
         id: 'costum-ai',
-        title: 'AI Materials',
+        title: 'costum-ai-materials',
         permissions: ['super', 'costum_ai_view'],
         type: 'basic',
         icon: 'book',
@@ -82,7 +82,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
     children: [
       {
         id: 'sp-region',
-        title: 'Regions',
+        title: 'sp-region',
         permissions: ['super', 'region_view'],
         type: 'basic',
         icon: 'heroicons_outline:globe-alt',
@@ -90,7 +90,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
       },
       {
         id: 'sp-district',
-        title: 'Districts',
+        title: 'sp-district',
         permissions: ['super', 'district_view'],
         type: 'basic',
         icon: 'heroicons_outline:map-pin',
@@ -109,7 +109,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
     children: [
       {
         id: 'sp-links',
-        title: 'Links',
+        title: 'sp-links',
         permissions: ['super', 'links_view'],
         type: 'basic',
         icon: 'heroicons_outline:link',
@@ -117,7 +117,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
       },
       {
         id: 'sp-news',
-        title: 'News',
+        title: 'sp-news',
         permissions: ['super', 'news_view'],
         type: 'basic',
         icon: 'heroicons_outline:newspaper',
@@ -125,7 +125,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
       },
       {
         id: 'sp-news-category',
-        title: 'News Categories',
+        title: 'sp-news-category',
         permissions: ['super', 'news_category_view'],
         type: 'basic',
         icon: 'heroicons_outline:rectangle-group',

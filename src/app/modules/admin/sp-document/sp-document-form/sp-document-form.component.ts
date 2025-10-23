@@ -1,4 +1,4 @@
-﻿import {
+import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -58,6 +58,7 @@ import {
   FontFamilyModel,
   FontSizeModel,
 } from '@syncfusion/ej2-angular-richtexteditor'
+import { TranslocoPipe, TranslocoService } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-sp-document-form',
@@ -76,6 +77,7 @@ import {
     MaterialGridComponent,
     UploadFileComponent,
     RichTextEditorAllModule,
+    TranslocoPipe,
   ],
   templateUrl: './sp-document-form.component.html',
   styleUrl: './sp-document-form.component.scss',
@@ -99,6 +101,7 @@ export class SpDocumentFormComponent implements OnDestroy {
   private $service = inject(SpDocumentService)
   private $spDocumentCategoryService = inject(SpDocumentCategoryService)
   private $spDocumentFieldsGridService = inject(SpDocumentFieldsGridService)
+  private readonly transloco = inject(TranslocoService)
   cdr = inject(ChangeDetectorRef)
   fb = inject(FormBuilder)
   router = inject(Router)
@@ -117,7 +120,7 @@ export class SpDocumentFormComponent implements OnDestroy {
   private originalBodyOverflow = ''
   private destroy$ = new Subject<void>()
 
-  editorPlaceholder = 'Matnni shu yerga kiriting...'
+  editorPlaceholder = this.transloco.translate('admin.spDocument.form.placeholders.editor')
   public inlineMode: InlineModeModel = { enable: false, onSelection: true }
   public format: FormatModel = {
     width: 'auto',
@@ -283,21 +286,21 @@ export class SpDocumentFormComponent implements OnDestroy {
     sp_document_category_id: [this.data?.sp_document_category_id || '', Validators.required],
     content: [this.data?.content || '', Validators.required],
     file_type: [FileType.pdf || '', Validators.required],
-    price: [this.data?.price || Validators.required],
+    price: [this.data?.price ?? '', Validators.required],
   })
 
   columns: IColumn[] = [
     {
       field: 'key',
-      header: 'key',
+      header: 'admin.spDocument.form.fieldsGrid.columns.key',
     },
     {
       field: 'name_uz',
-      header: 'name_uz',
+      header: 'admin.spDocument.form.fieldsGrid.columns.nameUz',
     },
     {
       field: 'type',
-      header: 'type',
+      header: 'admin.spDocument.form.fieldsGrid.columns.type',
     },
   ]
 
@@ -357,17 +360,14 @@ export class SpDocumentFormComponent implements OnDestroy {
   }
 
   fileSelected(event: UploadFileData[]) {
-    console.log(event)
-
-    if (event && event.length > 0) {
-      this.uploadFiles = [...event]
-    } else {
-      this.uploadFiles = []
-    }
+    this.uploadFiles = event?.length ? [...event] : []
   }
 
   getInitialFiles(): { id: string }[] {
-    return this.uploadFiles.map((file) => ({ id: file.uploadData.id }))
+    return this.uploadFiles
+      .map((file) => file.uploadData?.id)
+      .filter((id): id is string => Boolean(id))
+      .map((id) => ({ id }))
   }
 
   get tags(): FormArray {
@@ -385,43 +385,41 @@ export class SpDocumentFormComponent implements OnDestroy {
   }
 
   submit() {
-    if (this.uploadFiles.length) {
-      if (this.form.valid) {
-        if (this.data) {
-          this.$service
-            .update(this.data.id, {
-              ...this.form.value,
-              file_image_id: this.uploadFiles[0].uploadData.id,
-              file_type: this.form.get('file_type').value as FileType,
-            })
-            .subscribe({
-              next: () => {
-                this.router.navigate(['/sp-document'])
-              },
-              error: (err) => {
-                console.log(err)
-              },
-            })
-        } else {
-          this.$service
-            .create({
-              ...this.form.value,
-              file_image_id: this.uploadFiles[0].uploadData.id,
-              file_type: this.form.get('file_type').value as FileType,
-            })
-            .subscribe({
-              next: (data) => {
-                this.data = data
-                this.id = data.id
-                this.loadData()
-                this.router.navigate(['/sp-document', 'update', data.id])
-              },
-              error: (err) => {
-                console.log(err)
-              },
-            })
-        }
-      }
+    if (this.form.invalid) return
+
+    const fileImageId = this.uploadFiles[0]?.uploadData?.id
+    if (!fileImageId) {
+      console.warn(this.transloco.translate('admin.spDocument.form.messages.imageRequired'))
+      return
+    }
+
+    const payload = {
+      ...this.form.value,
+      file_image_id: fileImageId,
+      file_type: (this.form.get('file_type')?.value as FileType) ?? FileType.pdf,
+    }
+
+    if (this.data) {
+      this.$service.update(this.data.id, payload).subscribe({
+        next: () => {
+          this.router.navigate(['/sp-document'])
+        },
+        error: (err) => {
+          console.log(err)
+        },
+      })
+    } else {
+      this.$service.create(payload).subscribe({
+        next: (data) => {
+          this.data = data
+          this.id = data.id
+          this.loadData()
+          this.router.navigate(['/sp-document', 'update', data.id])
+        },
+        error: (err) => {
+          console.log(err)
+        },
+      })
     }
   }
 

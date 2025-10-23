@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Inject, inject } from '@angular/core'
+﻿import { ChangeDetectionStrategy, Component, Inject, inject } from '@angular/core'
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms'
 import { MatButtonModule } from '@angular/material/button'
 import { MatFormFieldModule } from '@angular/material/form-field'
@@ -9,6 +9,7 @@ import { ISpDistrict } from '../common/sp-district.model'
 import { SpRegionService } from '../../sp-region/common/sp-region.service'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { MatSelectModule } from '@angular/material/select'
+import { TranslocoPipe } from '@ngneat/transloco'
 
 @Component({
   selector: 'app-sp-district-form',
@@ -18,6 +19,7 @@ import { MatSelectModule } from '@angular/material/select'
     MatInputModule,
     MatButtonModule,
     MatSelectModule,
+    TranslocoPipe,
   ],
   templateUrl: './sp-district-form.component.html',
   styleUrl: './sp-district-form.component.css',

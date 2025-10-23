@@ -25,20 +25,21 @@ export class SpDistrictComponent {
   private $serviceGrid = inject(SpDistrictGridService)
   private dialog = inject(MatDialog)
 
-  columns: IColumn[] = [
+  readonly title = 'admin.spDistrict.title'
+  readonly columns: IColumn[] = [
     {
       field: 'name_uz',
-      header: 'name_uz',
+      header: 'admin.spDistrict.columns.nameUz',
       is_filter: true,
     },
     {
       field: 'name_kr',
-      header: 'name_kr',
+      header: 'admin.spDistrict.columns.nameKr',
       is_filter: true,
     },
     {
       field: 'name_ru',
-      header: 'name_ru',
+      header: 'admin.spDistrict.columns.nameRu',
       is_filter: true,
     },
   ]

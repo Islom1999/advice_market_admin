@@ -22,38 +22,39 @@ import { SpLinksFormComponent } from './sp-links-form/sp-links-form.component'
   ],
 })
 export class SpLinksComponent {
-  private $serviceGrid = inject(SpLinksGridService)
+  private readonly gridService = inject(SpLinksGridService)
   private dialog = inject(MatDialog)
 
-  columns: IColumn[] = [
+  readonly title = 'admin.spLinks.title'
+  readonly columns: IColumn[] = [
     {
       field: 'name_uz',
-      header: 'Name (Uz)',
+      header: 'admin.spLinks.columns.nameUz',
       is_filter: true,
     },
     {
       field: 'name_kr',
-      header: 'Name (Kr)',
+      header: 'admin.spLinks.columns.nameKr',
       is_filter: true,
     },
     {
       field: 'name_ru',
-      header: 'Name (Ru)',
+      header: 'admin.spLinks.columns.nameRu',
       is_filter: true,
     },
     {
       field: 'link',
-      header: 'Link',
+      header: 'admin.spLinks.columns.link',
       is_filter: true,
     },
     {
       field: 'file_image_id',
-      header: 'Image ID',
+      header: 'admin.spLinks.columns.imageId',
       is_filter: true,
     },
   ]
 
-  onClickAdd(event: any) {
+  onClickAdd(event?: any) {
     this.dialog
       .open(SpLinksFormComponent, {
         data: {},
@@ -61,7 +62,7 @@ export class SpLinksComponent {
       .afterClosed()
       .subscribe((res) => {
         if (res) {
-          this.$serviceGrid.onLoadPage(this.$serviceGrid.pageEvent)
+          this.gridService.onLoadPage(this.gridService.pageEvent)
         }
       })
   }
@@ -74,7 +75,7 @@ export class SpLinksComponent {
       .afterClosed()
       .subscribe((res) => {
         if (res) {
-          this.$serviceGrid.onLoadPage(this.$serviceGrid.pageEvent)
+          this.gridService.onLoadPage(this.gridService.pageEvent)
         }
       })
   }

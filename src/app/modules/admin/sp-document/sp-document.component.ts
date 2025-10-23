@@ -1,9 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
-import { MatDialog } from '@angular/material/dialog'
 import { MaterialGridComponent, GridServiceMaterial, IColumn } from 'app/shared'
 import { ISpDocument } from './common/sp-document.model'
-import { SpDocumentService, SpDocumentGridService } from './common/sp-document.service'
-import { SpDocumentFormComponent } from './sp-document-form/sp-document-form.component'
+import { SpDocumentGridService, SpDocumentService } from './common/sp-document.service'
 import { Router } from '@angular/router'
 
 @Component({
@@ -22,29 +20,28 @@ import { Router } from '@angular/router'
   ],
 })
 export class SpDocumentComponent {
-  private $service = inject(SpDocumentService)
-  private $serviceGrid = inject(SpDocumentGridService)
-  private router = inject(Router)
+  private readonly router = inject(Router)
 
-  columns: IColumn[] = [
+  readonly title = 'admin.spDocument.title'
+  readonly columns: IColumn[] = [
     {
       field: 'name_uz',
-      header: 'name_uz',
+      header: 'admin.spDocument.columns.nameUz',
       is_filter: true,
     },
     {
       field: 'name_kr',
-      header: 'name_kr',
+      header: 'admin.spDocument.columns.nameKr',
       is_filter: true,
     },
     {
       field: 'name_ru',
-      header: 'name_ru',
+      header: 'admin.spDocument.columns.nameRu',
       is_filter: true,
     },
   ]
 
-  onClickAdd(event: any) {
+  onClickAdd() {
     this.router.navigate(['/sp-document', 'add'])
     // this.dialog
     //   .open(SpDocumentFormComponent, {
