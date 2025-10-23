@@ -2,6 +2,7 @@ import { CommonModule, NgTemplateOutlet } from '@angular/common'
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core'
 import { MatToolbarModule } from '@angular/material/toolbar'
 import { MatIconModule } from '@angular/material/icon'
+import { TranslocoPipe } from '@ngneat/transloco'
 
 export interface IBreadcrumb {
   label: string
@@ -13,7 +14,7 @@ export interface IBreadcrumb {
 @Component({
   selector: 'app-wrapper-basic',
   standalone: true,
-  imports: [MatToolbarModule, MatIconModule],
+  imports: [MatToolbarModule, MatIconModule, TranslocoPipe],
   template: `
     <div class="wrapper-container mat-app-background">
       <!-- Header section -->
@@ -31,7 +32,7 @@ export interface IBreadcrumb {
       <div class="wrapper-title px-6 py-4 flex justify-between items-center">
         <div class="title-left flex items-center gap-4">
           @if (title) {
-            <h1 class="mat-headline-5 font-bold">{{ title }}</h1>
+            <h1 class="mat-headline-5 font-bold">{{ title | transloco }}</h1>
           }
           <ng-content select="[titleLeft]"></ng-content>
         </div>
