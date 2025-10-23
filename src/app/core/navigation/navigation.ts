@@ -12,7 +12,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
     children: [
       {
         id: 'admin-permission',
-        title: 'admin.transloco.title',
+        title: 'admin.permission.title',
         permissions: ['super', 'permission_view'],
         type: 'basic',
         icon: 'heroicons_outline:key',
