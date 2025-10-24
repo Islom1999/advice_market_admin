@@ -149,13 +149,13 @@
 
         <div class="flex justify-between">
           <h2 class="px-4 py-3 text-blue-600">
-            {{ 'admin.grid.total' | transloco: { count: $data.totalRecords } }}
+            {{ 'admin.grid.total' | transloco: { count: $data.totalRecords() } }}
           </h2>
           <mat-paginator
-            [length]="$data.totalRecords"
+            [length]="$data.totalRecords()"
             [pageSize]="$data.pageEvent.pageSize"
             [pageIndex]="$data.pageEvent.pageIndex"
-            [pageSizeOptions]="[5, 10, 20]"
+            [pageSizeOptions]="[10, 20, 50, 100]"
             showFirstLastButtons
           ></mat-paginator>
         </div>

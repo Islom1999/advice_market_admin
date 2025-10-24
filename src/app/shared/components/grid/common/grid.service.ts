@@ -22,8 +22,7 @@ export type GridRequestParams = {
 @Injectable()
 export abstract class GridServiceMaterial<T = any> {
   public data = signal<T[]>([])
-  public totalRecords = 0
-
+  public totalRecords = signal(0)
   public pageEvent: PageEvent = {
     pageIndex: 0,
     pageSize: 10,
@@ -126,7 +125,7 @@ export abstract class GridServiceMaterial<T = any> {
     })
   }
 
-  onLoadPage(event?: PageEvent | Sort) {
+  onLoadPage(event?: Partial<PageEvent> | Sort) {
     if (!event) {
       return
     }
@@ -172,7 +171,7 @@ export abstract class GridServiceMaterial<T = any> {
           this.data.set(res.data)
         }
 
-        this.totalRecords = count
+        this.totalRecords.set(count)
         this.pageEvent = {
           ...this.pageEvent,
           length: count,
@@ -183,7 +182,7 @@ export abstract class GridServiceMaterial<T = any> {
       error: () => {
         this.data.set([])
         const count = 0
-        this.totalRecords = count
+        this.totalRecords.set(count)
         this.pageEvent = {
           ...this.pageEvent,
           length: count,
@@ -209,7 +208,7 @@ export abstract class GridServiceMaterial<T = any> {
     this.onLoadPage({
       pageIndex: this.pageEvent.pageIndex,
       pageSize: this.pageEvent.pageSize,
-      length: this.totalRecords,
+      length: this.totalRecords(),
     })
   }
 
@@ -246,7 +245,7 @@ export abstract class GridServiceMaterial<T = any> {
     this.onLoadPage({
       pageIndex: this.pageEvent.pageIndex,
       pageSize: this.pageEvent.pageSize,
-      length: this.totalRecords,
+      length: this.totalRecords(),
     })
   }
 
@@ -258,7 +257,7 @@ export abstract class GridServiceMaterial<T = any> {
     this.onLoadPage({
       pageIndex: this.pageEvent.pageIndex,
       pageSize: this.pageEvent.pageSize,
-      length: this.totalRecords,
+      length: this.totalRecords(),
     })
   }
 }

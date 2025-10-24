@@ -96,8 +96,15 @@ export class MaterialGridComponent<T> implements AfterViewInit, OnChanges, OnDes
   constructor(public $data: GridServiceMaterial<T>) {
     effect(() => {
       this.dataSource.data = this.$data.data()
-      this.syncPaginator()
-      this.cdr.markForCheck()
+      const total = this.$data.totalRecords()
+      Promise.resolve().then(() => {
+        if (this.paginator) {
+          this.paginator.length = total
+          this.paginator.pageIndex = $data.pageEvent.pageIndex
+          // this.paginator.pageIndex = $data.pageEvent.pageSize
+          this.cdr.markForCheck()
+        }
+      })
     })
   }
 
@@ -115,20 +122,20 @@ export class MaterialGridComponent<T> implements AfterViewInit, OnChanges, OnDes
       this.dataSource.paginator = this.paginator
       this.paginator.page
         .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((event) => this.$data.onLoadPage(event))
+        .subscribe((event) => this.$data.onLoadPage({ ...event, length: null }))
     }
 
     if (this.sort) {
       this.dataSource.sort = this.sort
       this.sort.sortChange
         .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((event) => this.$data.onLoadPage(event))
+        .subscribe((event) => this.$data.onLoadPage({ ...event }))
     }
 
     this.$data.onLoadPage({
       pageIndex: this.$data.pageEvent.pageIndex,
       pageSize: this.$data.pageEvent.pageSize,
-      length: this.$data.totalRecords,
+      length: this.$data.totalRecords(),
     })
   }
 
@@ -217,18 +224,5 @@ export class MaterialGridComponent<T> implements AfterViewInit, OnChanges, OnDes
     this.filterChangesSub = this.filterForm.valueChanges
       .pipe(debounceTime(300))
       .subscribe((value) => this.$data.applyFilters(value))
-  }
-
-  private syncPaginator(): void {
-    if (!this.paginator) {
-      return
-    }
-
-    const { pageIndex, pageSize } = this.$data.pageEvent
-    const total = this.$data.totalRecords
-
-    this.paginator.length = total
-    this.paginator.pageIndex = pageIndex
-    this.paginator.pageSize = pageSize
   }
 }
