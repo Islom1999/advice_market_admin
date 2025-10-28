@@ -1,4 +1,5 @@
 import { IBaseModel } from 'app/core/services/bace.model'
+import { UserRole } from 'app/shared/enums/user-role.enum'
 
 export interface ISpPremiumPlan extends IBaseModel {
   name_uz: string
@@ -6,4 +7,6 @@ export interface ISpPremiumPlan extends IBaseModel {
   name_kr: string
   price: number
   premium_date: number
+  ai_chat_limit: number
+  user_role: UserRole
 }

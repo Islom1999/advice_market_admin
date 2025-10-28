@@ -7,6 +7,8 @@ import { MatInputModule } from '@angular/material/input'
 import { ISpPremiumPlan } from '../common/sp-premium-plan.model'
 import { SpPremiumPlanService } from '../common/sp-premium-plan.service'
 import { TranslocoPipe } from '@ngneat/transloco'
+import { UserRole } from 'app/shared/enums/user-role.enum'
+import { MatSelectModule } from '@angular/material/select'
 
 @Component({
   selector: 'app-sp-premium-plan-form',
@@ -16,6 +18,7 @@ import { TranslocoPipe } from '@ngneat/transloco'
     MatInputModule,
     MatButtonModule,
     TranslocoPipe,
+    MatSelectModule,
   ],
   templateUrl: './sp-premium-plan-form.component.html',
   styleUrl: './sp-premium-plan-form.component.css',
@@ -25,6 +28,11 @@ export class SpPremiumPlanFormComponent {
   private $service = inject(SpPremiumPlanService)
   dialogRef = inject(MatDialogRef<SpPremiumPlanFormComponent>)
   fb = inject(FormBuilder)
+
+  readonly roleOptions = Object.values(UserRole).map((value) => ({
+    value,
+    label: `admin.clientUser.roles.${value}`,
+  }))
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: { premiumPlan?: ISpPremiumPlan }) {
     if (data?.premiumPlan) {
@@ -38,6 +46,8 @@ export class SpPremiumPlanFormComponent {
     name_ru: ['', Validators.required],
     price: [1000, Validators.required],
     premium_date: [1, Validators.required],
+    ai_chat_limit: [10, Validators.required],
+    user_role: [UserRole.CLIENT, Validators.required],
   })
 
   submit() {

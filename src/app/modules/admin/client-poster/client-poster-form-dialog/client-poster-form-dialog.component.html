@@ -1,0 +1,186 @@
+<h2 mat-dialog-title>{{ dialogTitle | transloco }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" class="grid gap-4">
+    <section class="grid gap-3 rounded-xl border border-gray-200 p-4">
+      <h3 class="text-sm font-semibold uppercase text-gray-600">
+        {{ 'admin.clientPoster.form.sections.media' | transloco }}
+      </h3>
+      <app-upload-file
+        [multiple]="false"
+        [uploadUrl]="uploadUrl"
+        [files]="getInitialFiles()"
+        (fileSelected)="fileSelected($event)"
+      ></app-upload-file>
+      @if (!form.get('file_image_id')?.value) {
+        <p class="text-xs text-gray-500">
+          {{ 'admin.clientPoster.form.fields.fileImageIdHint' | transloco }}
+        </p>
+      }
+    </section>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'admin.clientPoster.form.fields.title' | transloco }}</mat-label>
+      <input matInput formControlName="title" required />
+      <mat-error *ngIf="form.get('title')?.hasError('required')">
+        {{ 'admin.common.validation.required' | transloco }}
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'admin.clientPoster.form.fields.description' | transloco }}</mat-label>
+      <textarea matInput rows="4" formControlName="description" required></textarea>
+      <mat-error *ngIf="form.get('description')?.hasError('required')">
+        {{ 'admin.common.validation.required' | transloco }}
+      </mat-error>
+    </mat-form-field>
+
+    <div class="grid gap-4 md:grid-cols-2">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'admin.clientPoster.form.fields.fullname' | transloco }}</mat-label>
+        <input matInput formControlName="fullname" required />
+        <mat-error *ngIf="form.get('fullname')?.hasError('required') && form.get('fullname')?.touched">
+          {{ 'admin.common.validation.required' | transloco }}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'admin.clientPoster.form.fields.phone' | transloco }}</mat-label>
+        <input matInput formControlName="phone" required inputmode="numeric" autocomplete="tel" maxlength="14" (input)="onPhoneInput($event)" />
+        <mat-error *ngIf="form.get('phone')?.hasError('required') && form.get('phone')?.touched">
+          {{ 'admin.common.validation.required' | transloco }}
+        </mat-error>
+        <mat-error
+          *ngIf="form.get('phone')?.hasError('invalidFormat') && form.get('phone')?.touched"
+        >
+          {{ 'admin.clientPoster.form.validation.phoneFormat' | transloco }}
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-3">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'admin.clientPoster.form.fields.price' | transloco }}</mat-label>
+        <input matInput formControlName="price" type="number" min="0" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'admin.clientPoster.form.fields.preferredDateFrom' | transloco }}</mat-label>
+        <input matInput [matDatepicker]="preferredFrom" formControlName="preferred_date_from" />
+        <mat-datepicker-toggle matSuffix [for]="preferredFrom"></mat-datepicker-toggle>
+        <mat-datepicker #preferredFrom></mat-datepicker>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'admin.clientPoster.form.fields.preferredDateTo' | transloco }}</mat-label>
+        <input matInput [matDatepicker]="preferredTo" formControlName="preferred_date_to" />
+        <mat-datepicker-toggle matSuffix [for]="preferredTo"></mat-datepicker-toggle>
+        <mat-datepicker #preferredTo></mat-datepicker>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'admin.clientPoster.form.fields.role' | transloco }}</mat-label>
+      <mat-select formControlName="role" required>
+        @for (option of roleOptions; track option.value) {
+          <mat-option [value]="option.value">
+            {{ option.label | transloco }}
+          </mat-option>
+        }
+      </mat-select>
+      <mat-error *ngIf="form.get('role')?.hasError('required')">
+        {{ 'admin.common.validation.required' | transloco }}
+      </mat-error>
+    </mat-form-field>
+
+    <div class="grid gap-2">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'admin.clientPoster.form.fields.clientUserId' | transloco }}</mat-label>
+        <input
+          type="text"
+          matInput
+          [matAutocomplete]="clientUserAutocomplete"
+          [formControl]="clientUserControl"
+          (focus)="onUserFieldFocus()"
+        />
+        <mat-icon
+          matSuffix
+          *ngIf="selectedUser()"
+          class="cursor-pointer text-gray-500 hover:text-gray-700"
+          (mousedown)="clearSelectedUser($event)"
+          >close</mat-icon
+        >
+        <mat-autocomplete
+          #clientUserAutocomplete="matAutocomplete"
+          (opened)="onUsersOpened()"
+          (closed)="onUsersClosed()"
+          (optionSelected)="onUserSelected($event)"
+          [displayWith]="displayUser.bind(this)"
+        >
+          @if (isUsersLoading() && !users().length) {
+            <mat-option disabled>
+              <div class="flex items-center gap-2">
+                <mat-spinner diameter="20"></mat-spinner>
+                <span>{{ 'admin.clientPoster.form.messages.loadingUsers' | transloco }}</span>
+              </div>
+            </mat-option>
+          }
+
+          @for (user of users(); track user.id) {
+            <mat-option [value]="user">
+              <div class="flex flex-col">
+                <span class="font-medium">{{ user.fullname || user.id }}</span>
+                @if (user.displayPhone) {
+                  <span class="text-xs text-gray-500">{{ user.displayPhone }}</span>
+                }
+              </div>
+            </mat-option>
+          }
+
+          @if (!isUsersLoading() && !users().length) {
+            <mat-option disabled>
+              {{ 'admin.clientPoster.form.messages.noUsers' | transloco }}
+            </mat-option>
+          }
+
+          @if (isUsersLoading() && users().length) {
+            <mat-option disabled>
+              <div class="flex items-center justify-center gap-2 py-1">
+                <mat-spinner diameter="18"></mat-spinner>
+                <span>{{ 'admin.clientPoster.form.messages.loadingMore' | transloco }}</span>
+              </div>
+            </mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint *ngIf="selectedUser()">
+          {{ 'admin.clientPoster.form.messages.selectedUser' | transloco }}
+          {{ displayUser(selectedUser()) }}
+        </mat-hint>
+        <mat-error *ngIf="clientUserControl.invalid && clientUserControl.touched">
+          {{ 'admin.common.validation.required' | transloco }}
+        </mat-error>
+      </mat-form-field>
+
+      <input type="hidden" formControlName="client_user_id" />
+    </div>
+  </form>
+
+  @if (error()) {
+    <p class="mt-2 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
+      {{ error() }}
+    </p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="close()" [disabled]="isSaving()">
+    {{ 'admin.common.actions.cancel' | transloco }}
+  </button>
+  <button mat-flat-button color="primary" type="button" (click)="save()" [disabled]="isSaving()">
+    @if (isSaving()) {
+      <mat-spinner diameter="20"></mat-spinner>
+    } @else {
+      {{ 'admin.common.actions.save' | transloco }}
+    }
+  </button>
+</mat-dialog-actions>

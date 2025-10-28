@@ -41,6 +41,25 @@
     </mat-form-field>
   </div>
 
+  <div class="item">
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>{{ 'admin.spPremiumPlan.form.fields.ai_chat_limit' | transloco }}</mat-label>
+      <input type="number" matInput formControlName="ai_chat_limit" />
+    </mat-form-field>
+  </div>
+
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'admin.clientUser.labels.role' | transloco }}</mat-label>
+    <mat-select formControlName="user_role">
+      <mat-option [value]="null">
+        {{ 'admin.clientUser.select.none' | transloco }}
+      </mat-option>
+      @for (item of roleOptions; track item.value) {
+        <mat-option [value]="item.value">{{ item.label | transloco }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
   <div mat-dialog-actions>
     <div class="flex justify-between">
       <div class="item">

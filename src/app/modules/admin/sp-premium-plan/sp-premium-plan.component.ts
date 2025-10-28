@@ -52,6 +52,16 @@ export class SpPremiumPlanComponent {
       header: 'admin.spPremiumPlan.columns.premiumDate',
       is_filter: true,
     },
+    {
+      field: 'ai_chat_limit',
+      header: 'admin.spPremiumPlan.columns.ai_chat_limit',
+      is_filter: true,
+    },
+    {
+      field: 'user_role',
+      header: 'admin.clientUser.labels.role',
+      is_filter: true,
+    },
   ]
 
   onClickAdd(event: any) {

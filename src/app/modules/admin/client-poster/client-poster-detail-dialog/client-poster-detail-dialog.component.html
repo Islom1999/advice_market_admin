@@ -1,0 +1,124 @@
+<h2 mat-dialog-title>{{ 'admin.clientPoster.detail.title' | transloco }}</h2>
+
+<mat-dialog-content>
+  @if (isLoading()) {
+    <div class="flex justify-center py-12">
+      <mat-spinner diameter="48"></mat-spinner>
+    </div>
+  } @else if (poster()) {
+    <div class="space-y-4">
+      <div>
+        <p class="mb-1 text-xs uppercase text-gray-500">
+          {{ 'admin.clientPoster.detail.fields.title' | transloco }}
+        </p>
+        <p class="text-base font-medium">{{ poster()?.title || '-' }}</p>
+      </div>
+
+      <div>
+        <p class="mb-1 text-xs uppercase text-gray-500">
+          {{ 'admin.clientPoster.detail.fields.fullname' | transloco }}
+        </p>
+        <p class="text-base font-medium">{{ poster()?.fullname || '-' }}</p>
+      </div>
+
+      <div>
+        <p class="mb-1 text-xs uppercase text-gray-500">
+          {{ 'admin.clientPoster.detail.fields.phone' | transloco }}
+        </p>
+        <p class="text-base font-medium">{{ formatPhone(poster()?.phone) }}</p>
+      </div>
+
+      <div>
+        <p class="mb-1 text-xs uppercase text-gray-500">
+          {{ 'admin.clientPoster.detail.fields.price' | transloco }}
+        </p>
+        <p class="text-base font-medium">
+          {{ poster()?.price !== undefined && poster()?.price !== null ? poster()?.price : '-' }}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div>
+          <p class="mb-1 text-xs uppercase text-gray-500">
+            {{ 'admin.clientPoster.detail.fields.preferredDateFrom' | transloco }}
+          </p>
+          <p class="text-base font-medium">
+            {{
+              poster()?.preferred_date_from ? (poster()?.preferred_date_from | date: 'medium') : '-'
+            }}
+          </p>
+        </div>
+
+        <div>
+          <p class="mb-1 text-xs uppercase text-gray-500">
+            {{ 'admin.clientPoster.detail.fields.preferredDateTo' | transloco }}
+          </p>
+          <p class="text-base font-medium">
+            {{ poster()?.preferred_date_to ? (poster()?.preferred_date_to | date: 'medium') : '-' }}
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <p class="mb-1 text-xs uppercase text-gray-500">
+          {{ 'admin.clientPoster.detail.fields.role' | transloco }}
+        </p>
+        <p class="text-base font-medium">{{ poster()?.role || '-' }}</p>
+      </div>
+
+      <div>
+        <p class="mb-1 text-xs uppercase text-gray-500">
+          {{ 'admin.clientPoster.detail.fields.clientUserId' | transloco }}
+        </p>
+        <p class="break-all text-xs text-gray-700">{{ poster()?.client_user_id || '-' }}</p>
+      </div>
+
+      <div>
+        <p class="mb-1 text-xs uppercase text-gray-500">
+          {{ 'admin.clientPoster.detail.fields.description' | transloco }}
+        </p>
+        <p class="whitespace-pre-wrap text-sm">
+          {{ poster()?.description || poster()?.dascription || '-' }}
+        </p>
+      </div>
+    </div>
+  } @else {
+    <p class="py-8 text-center text-gray-500">
+      {{ 'admin.clientPoster.detail.messages.notFound' | transloco }}
+    </p>
+  }
+
+  @if (error()) {
+    <p class="mt-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
+      {{ error() }}
+    </p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="close()" [disabled]="isDeleting()">
+    {{ 'admin.common.actions.close' | transloco }}
+  </button>
+  <button
+    mat-stroked-button
+    color="warn"
+    type="button"
+    (click)="deletePoster()"
+    [disabled]="isLoading() || isDeleting()"
+  >
+    @if (isDeleting()) {
+      <mat-spinner diameter="20"></mat-spinner>
+    } @else {
+      {{ 'admin.common.actions.delete' | transloco }}
+    }
+  </button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    (click)="editPoster()"
+    [disabled]="isLoading() || isDeleting()"
+  >
+    {{ 'admin.common.actions.edit' | transloco }}
+  </button>
+</mat-dialog-actions>

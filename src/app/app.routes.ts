@@ -151,6 +151,10 @@ export const appRoutes: Route[] = [
         loadChildren: () => import('app/modules/admin/client-offer/client-offer.routes'),
       },
       {
+        path: 'client-poster',
+        loadChildren: () => import('app/modules/admin/client-poster/client-poster.routes'),
+      },
+      {
         path: 'costum-ai',
         loadChildren: () =>
           import('app/modules/admin/custom-ai-knowledge/custom-ai-knowledge.routes'),

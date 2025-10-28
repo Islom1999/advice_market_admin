@@ -191,7 +191,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
   {
     id: 'client-management',
     title: 'admin.navigation.groups.clientManagement',
-    permissions: ['super', 'client_user_view', 'client_offer_view'],
+    permissions: ['super', 'client_user_view', 'client_offer_view', 'client_poster_view'],
     type: 'group',
     icon: 'heroicons_outline:folder',
     children: [
@@ -210,6 +210,14 @@ export const defaultNavigation: FuseNavigationItem[] = [
         type: 'basic',
         icon: 'heroicons_outline:document-duplicate',
         link: '/client-offer',
+      },
+      {
+        id: 'client-poster',
+        title: 'admin.clientPoster.title',
+        permissions: ['super', 'client_poster_view'],
+        type: 'basic',
+        icon: 'heroicons_outline:megaphone',
+        link: '/client-poster',
       },
     ],
   },
