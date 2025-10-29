@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core'
-import { BaseCrudService, GridResponse, GridServiceMaterial } from 'app/shared'
+import { BaseCrudService, GridResponse, GridServiceMaterial, TableQueryDTO } from 'app/shared'
 import { Observable } from 'rxjs'
 import { IClientOffer } from './client-offer.model'
 
@@ -20,13 +20,7 @@ export class ClientOfferGridService extends GridServiceMaterial<IClientOffer> {
     super()
   }
 
-  getAllData(params: {
-    page: number
-    limit: number
-    sort?: string
-    order?: string
-    filters?: string
-  }): Observable<GridResponse<IClientOffer>> {
+  getAllData(params: TableQueryDTO): Observable<GridResponse<IClientOffer>> {
     return this.$api.getAllPagination(params)
   }
 }

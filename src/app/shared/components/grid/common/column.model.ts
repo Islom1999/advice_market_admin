@@ -1,21 +1,21 @@
-export type TemplateType = 'custom' | 'id' | 'translate' | 'date';
-export type ColumnFilterType = 'text' | 'select' | 'boolean';
+export type TemplateType = 'custom' | 'id' | 'translate' | 'date'
+export type ColumnFilterType = 'text' | 'select' | 'boolean' | 'date'
 
 export interface ColumnFilterOption {
-  label: string;
-  value: any;
+  label: string
+  value: any
 }
 
 export interface IColumn {
-  field: string;
-  header?: string;
-  headerFunction?: () => string;
-  template?: TemplateType;
-  width?: string;
-  is_filter?: boolean;
-  filterType?: ColumnFilterType;
-  filterOptions?: ColumnFilterOption[];
-  filterPlaceholder?: string;
+  field: string
+  header?: string
+  headerFunction?: () => string
+  template?: TemplateType
+  width?: string
+  is_filter?: boolean
+  filterType?: ColumnFilterType
+  filterOptions?: ColumnFilterOption[]
+  filterPlaceholder?: string
 }
 
 export class Column implements IColumn {
@@ -53,5 +53,5 @@ export function createColumn({
     filterType,
     filterOptions,
     filterPlaceholder,
-  );
+  )
 }

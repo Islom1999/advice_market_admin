@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core'
-import { BaseCrudService, GridResponse, GridServiceMaterial } from 'app/shared'
+import { BaseCrudService, GridResponse, GridServiceMaterial, TableQueryDTO } from 'app/shared'
 import { Observable } from 'rxjs'
 import { map } from 'rxjs/operators'
 import { IClientPoster } from './client-poster.model'
@@ -38,13 +38,7 @@ export class ClientPosterGridService extends GridServiceMaterial<IClientPoster> 
     super()
   }
 
-  getAllData(params: {
-    page: number
-    limit: number
-    sort?: string
-    order?: string
-    filters?: string
-  }): Observable<GridResponse<IClientPoster>> {
+  getAllData(params: TableQueryDTO): Observable<GridResponse<IClientPoster>> {
     return this.$api.getAllPagination(params).pipe(
       map((response) => ({
         ...response,

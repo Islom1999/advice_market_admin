@@ -127,9 +127,9 @@ export class MaterialGridComponent<T> implements AfterViewInit, OnChanges, OnDes
 
     if (this.sort) {
       this.dataSource.sort = this.sort
-      this.sort.sortChange
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((event) => this.$data.onLoadPage({ ...event }))
+      this.sort.sortChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
+        this.$data.onLoadPage({ ...event })
+      })
     }
 
     this.$data.onLoadPage({
@@ -215,7 +215,7 @@ export class MaterialGridComponent<T> implements AfterViewInit, OnChanges, OnDes
     const activeFilters = this.$data.filterSort.filters || {}
 
     this.filterableColumns.forEach((column) => {
-      const initialValue = activeFilters[column.field] ?? ''
+      const initialValue = activeFilters[column.field]?.['value'] ?? ''
       controls[column.field] = this.fb.control(initialValue)
     })
 

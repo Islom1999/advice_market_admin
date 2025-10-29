@@ -126,7 +126,9 @@
       <div class="bg-white">
         <table #dt mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
           <ng-container *ngFor="let col of columns" [matColumnDef]="col.field">
-            <th mat-header-cell *matHeaderCellDef>{{ col.header | transloco }}</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header="{{ col.field }}">
+              {{ col.header | transloco }}
+            </th>
             <td mat-cell *matCellDef="let row">
               @if (col.template === 'custom' && templateCostumFields) {
                 <ng-container

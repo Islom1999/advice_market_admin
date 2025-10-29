@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core'
-import { BaseCrudService, GridResponse, GridServiceMaterial } from 'app/shared'
+import { BaseCrudService, GridResponse, GridServiceMaterial, TableQueryDTO } from 'app/shared'
 import { Observable } from 'rxjs'
 import { IKnowledgeDocument, KnowledgeUploadResponse } from './knowledge.model'
 
@@ -12,15 +12,11 @@ export class KnowledgeService extends BaseCrudService<IKnowledgeDocument> {
   }
 
   uploadDocument(payload: FormData): Observable<KnowledgeUploadResponse> {
-    return this.baseApi.post<KnowledgeUploadResponse>(
-      'admin/custom-ai/knowledge/upload',
-      payload,
-      {
-        headers: {
-          // Let the browser set the correct multipart boundary automatically
-        },
+    return this.baseApi.post<KnowledgeUploadResponse>('admin/custom-ai/knowledge/upload', payload, {
+      headers: {
+        // Let the browser set the correct multipart boundary automatically
       },
-    )
+    })
   }
 }
 
@@ -32,13 +28,7 @@ export class KnowledgeGridService extends GridServiceMaterial<IKnowledgeDocument
     super()
   }
 
-  getAllData(params: {
-    page: number
-    limit: number
-    sort?: string
-    order?: string
-    filters?: string
-  }): Observable<GridResponse<IKnowledgeDocument>> {
+  getAllData(params: TableQueryDTO): Observable<GridResponse<IKnowledgeDocument>> {
     return this.$api.getAllPagination(params)
   }
 }

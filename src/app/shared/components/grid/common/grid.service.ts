@@ -4,19 +4,12 @@ import { ActivatedRoute, Router } from '@angular/router'
 import { Observable } from 'rxjs'
 import { FuseLoadingService } from '@fuse/services/loading'
 import { GridResponse } from './grid.model'
+import { TableQueryDTO } from 'app/shared/services/base-crud.service'
 
 interface PageEvent {
   pageIndex: number
   pageSize: number
   length: number
-}
-
-export type GridRequestParams = {
-  [key: string]: any
-  page: number
-  limit: number
-  sort?: string
-  order?: string
 }
 
 @Injectable()
@@ -29,13 +22,9 @@ export abstract class GridServiceMaterial<T = any> {
     length: 0,
   }
 
-  public filterSort: {
-    sortActive: string
-    sortDirection: string
-    filters: Record<string, any>
-  } = {
-    sortActive: '',
-    sortDirection: '',
+  public filterSort: TableQueryDTO = {
+    sortField: '',
+    sortOrder: 1,
     filters: {},
   }
 
@@ -50,11 +39,11 @@ export abstract class GridServiceMaterial<T = any> {
     this.makeFiltersFromQueryParams()
   }
 
-  abstract getAllData(params: GridRequestParams): Observable<GridResponse<T>>
+  abstract getAllData(params: TableQueryDTO): Observable<GridResponse<T>>
 
   private makeFiltersFromQueryParams() {
     const queryParams = this.$route.snapshot.queryParams || {}
-    const { page, limit, sort, order, ...rest } = queryParams
+    const { page, limit, sortOrder, sortField, ...rest } = queryParams
 
     if (page) {
       const parsedPage = Number(page)
@@ -70,41 +59,39 @@ export abstract class GridServiceMaterial<T = any> {
         : this.pageEvent.pageSize
     }
 
-    if (typeof sort === 'string') {
-      this.filterSort.sortActive = sort
+    if (typeof sortField === 'string') {
+      this.filterSort.sortField = sortField
     }
 
-    if (typeof order === 'string') {
-      this.filterSort.sortDirection = order
+    if (typeof +sortOrder === 'number') {
+      this.filterSort.sortOrder = sortOrder
     }
 
     this.filterSort.filters = this.sanitizeFilters(rest)
   }
 
   private sanitizeFilters(filters: Record<string, any> | undefined) {
-    if (!filters) {
-      return {} as Record<string, any>
-    }
+    if (!filters) return {}
 
     return Object.entries(filters).reduce<Record<string, any>>((acc, [key, value]) => {
-      if (value === undefined || value === null) {
+      if (value === undefined || value === null || value === '') {
         return acc
       }
 
+      // Agar value oddiy string bo‘lsa — PrimeNG filter formatiga avtomatik aylantiramiz ✅
       if (typeof value === 'string') {
-        const trimmed = value.trim()
-        if (trimmed === '') {
-          return acc
-        }
-        acc[key] = trimmed
+        acc[key] = { value: value.trim(), matchMode: 'contains' } // default matchMode ✅
         return acc
       }
 
-      if (Array.isArray(value) && value.length === 0) {
+      // Agar allaqachon PrimeNG formatida bo‘lsa → o‘zgartirmay yuboriladi ✅
+      if (value?.value !== undefined && value?.matchMode) {
+        acc[key] = value
         return acc
       }
 
-      acc[key] = value
+      // Agar oddiy number yoki boolean kelsa ham — object qilib yuboramiz ✅
+      acc[key] = { value, matchMode: 'equals' }
       return acc
     }, {})
   }
@@ -139,24 +126,27 @@ export abstract class GridServiceMaterial<T = any> {
     }
 
     if ('active' in event) {
-      this.filterSort.sortActive = event.active
-      this.filterSort.sortDirection = event.direction
+      this.filterSort.sortField = event.active
+    }
+    if ('direction' in event) {
+      this.filterSort.sortOrder = event.direction == 'asc' ? 1 : -1
     }
 
     this.filterSort.filters = this.sanitizeFilters(this.filterSort.filters)
 
-    const requestParams: GridRequestParams = {
-      page: this.pageEvent.pageIndex + 1,
-      limit: this.pageEvent.pageSize,
-      ...this.filterSort.filters,
+    const requestParams: TableQueryDTO = {
+      first: this.pageEvent.pageIndex * this.pageEvent.pageSize,
+      rows: this.pageEvent.pageSize,
+      sortField: this.filterSort.sortField,
+      sortOrder: this.filterSort.sortOrder,
+      filters: this.filterSort.filters,
     }
 
-    if (this.filterSort.sortActive) {
-      requestParams.sort = this.filterSort.sortActive
+    if (this.filterSort.sortField) {
+      requestParams.sortField = this.filterSort.sortField
     }
-
-    if (this.filterSort.sortDirection) {
-      requestParams.order = this.filterSort.sortDirection
+    if (this.filterSort.sortOrder) {
+      requestParams.sortOrder = this.filterSort.sortOrder
     }
 
     this._fuseProgressBarService.show()
@@ -218,17 +208,22 @@ export abstract class GridServiceMaterial<T = any> {
 
   public navigateWithFilters() {
     const queryParams: Record<string, any> = {
-      ...this.filterSort.filters,
       page: this.pageEvent.pageIndex + 1,
       limit: this.pageEvent.pageSize,
     }
 
-    if (this.filterSort.sortActive) {
-      queryParams.sort = this.filterSort.sortActive
+    Object.entries(this.filterSort.filters).forEach(([key, filterObj]) => {
+      if (filterObj?.value !== undefined && filterObj?.value !== null) {
+        queryParams[key] = filterObj.value
+      }
+    })
+
+    if (this.filterSort.sortField) {
+      queryParams.sortField = this.filterSort.sortField
     }
 
-    if (this.filterSort.sortDirection) {
-      queryParams.order = this.filterSort.sortDirection
+    if (this.filterSort.sortOrder !== undefined && this.filterSort.sortOrder !== null) {
+      queryParams.sortOrder = this.filterSort.sortOrder
     }
 
     this.$router.navigate(this.routes, {

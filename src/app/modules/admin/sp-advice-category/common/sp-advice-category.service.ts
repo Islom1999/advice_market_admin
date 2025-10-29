@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core'
-import { BaseCrudService, GridResponse, GridServiceMaterial } from 'app/shared'
+import { BaseCrudService, GridResponse, GridServiceMaterial, TableQueryDTO } from 'app/shared'
 import { Observable } from 'rxjs'
 import { ISpAdviceCategory } from './sp-advice-category.model'
 
@@ -20,13 +20,7 @@ export class SpAdviceCategoryGridService extends GridServiceMaterial<ISpAdviceCa
     super()
   }
 
-  getAllData(params: {
-    page: number
-    limit: number
-    sort?: string
-    order?: string
-    filters?: string
-  }): Observable<GridResponse<ISpAdviceCategory>> {
+  getAllData(params: TableQueryDTO): Observable<GridResponse<ISpAdviceCategory>> {
     return this.$api.getAllPagination(params)
   }
 }

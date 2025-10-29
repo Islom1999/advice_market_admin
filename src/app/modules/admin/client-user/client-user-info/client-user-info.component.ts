@@ -590,9 +590,9 @@ export class ClientUserInfoComponent {
     this.historiesLoading.set(true)
     this.serverEventHistoryService
       .getAllPagination({
-        page: pageIndex + 1,
-        limit: pageSize,
-        user_id: this.userId()!,
+        first: (pageIndex + 1) * pageSize,
+        rows: pageSize,
+        filters: { user_id: { value: this.userId()! } },
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -633,9 +633,9 @@ export class ClientUserInfoComponent {
     this.transactionsLoading.set(true)
     this.transactionsService
       .getAllPagination({
-        page: pageIndex + 1,
-        limit: pageSize,
-        user_id: this.userId()!,
+        first: (pageIndex + 1) * pageSize,
+        rows: pageSize,
+        filters: { user_id: { value: this.userId()! } },
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

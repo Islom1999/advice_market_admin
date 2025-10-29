@@ -1,5 +1,5 @@
 ﻿import { Injectable } from '@angular/core'
-import { BaseCrudService, GridResponse, GridServiceMaterial } from 'app/shared'
+import { BaseCrudService, GridResponse, GridServiceMaterial, TableQueryDTO } from 'app/shared'
 import { Observable } from 'rxjs'
 import { IPagination } from 'app/core/services/bace.model'
 import {
@@ -35,16 +35,13 @@ export class ClientUserService extends BaseCrudService<IClientUser> {
   }
 
   getClientOrders(clientUserId: string, page = 1, limit = 10) {
-    return this.baseApi.get<IPagination<IClientOrder>>(
-      'admin/client-order/pagination',
-      {
-        queryParams: {
-          page,
-          limit,
-          client_user_id: clientUserId,
-        },
+    return this.baseApi.get<IPagination<IClientOrder>>('admin/client-order/pagination', {
+      queryParams: {
+        page,
+        limit,
+        client_user_id: clientUserId,
       },
-    )
+    })
   }
 
   createClientAdviceService(dto: IClientAdviceServiceCreate) {
@@ -80,13 +77,7 @@ export class ClientUserGridService extends GridServiceMaterial<IClientUser> {
     super()
   }
 
-  getAllData(params: {
-    page: number
-    limit: number
-    sort?: string
-    order?: string
-    filters?: string
-  }): Observable<GridResponse<IClientUser>> {
+  getAllData(params: TableQueryDTO): Observable<GridResponse<IClientUser>> {
     return this.$api.getAllPagination(params)
   }
 }

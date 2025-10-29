@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core'
-import { BaseCrudService, GridResponse, GridServiceMaterial } from 'app/shared'
+import { BaseCrudService, GridResponse, GridServiceMaterial, TableQueryDTO } from 'app/shared'
 import { Observable } from 'rxjs'
 import { ISpLinks } from './sp-links.model'
 
@@ -20,13 +20,7 @@ export class SpLinksGridService extends GridServiceMaterial<ISpLinks> {
     super()
   }
 
-  getAllData(params: {
-    page: number
-    limit: number
-    sort?: string
-    order?: string
-    filters?: string
-  }): Observable<GridResponse<ISpLinks>> {
+  getAllData(params: TableQueryDTO): Observable<GridResponse<ISpLinks>> {
     return this.$api.getAllPagination(params)
   }
 }

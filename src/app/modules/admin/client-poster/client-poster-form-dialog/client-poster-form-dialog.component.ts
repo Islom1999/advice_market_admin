@@ -386,9 +386,9 @@ export class ClientPosterFormDialogComponent implements AfterViewInit {
     this.isUsersLoading.set(true)
     this.clientUserService
       .getAllPagination({
-        page,
-        limit: this.usersPageSize,
-        fullname: this.usersSearchTerm || undefined,
+        first: page * this.usersPageSize,
+        rows: this.usersPageSize,
+        filters: { fullname: { value: this.usersSearchTerm || null } },
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
